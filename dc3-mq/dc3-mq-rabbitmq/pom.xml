@@ -31,8 +31,7 @@
     <version>2026.10.10</version>
     <packaging>jar</packaging>
 
-    <description>IoT DC3 RabbitMQ adapter for the broker-neutral messaging port; physical topology is byte-for-byte
-        identical to the pre-port layout
+    <description>IoT DC3 RabbitMQ adapter for the broker-neutral messaging port with tenant-scoped command routing
     </description>
 
     <dependencies>

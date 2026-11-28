@@ -48,7 +48,7 @@ public class DriverStateReceiver {
      * @param message   the raw message carrying the delivery tag
      * @param ack       acknowledgment handle for the message
      */
-    @Dc3Listener(topic = MqTopic.STATE, keyPattern = "driver.*")
+    @Dc3Listener(topic = MqTopic.STATE, keyPattern = "driver.*.*")
     public Mono<Void> driverStateReceive(MqReceived<DriverStateDTO> message, Acknowledgment ack) {
         DriverStateDTO entityDTO = message.payload();
         log.debug(

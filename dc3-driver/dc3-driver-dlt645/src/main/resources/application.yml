@@ -17,6 +17,7 @@
 dc3:
   driver:
     tenant: default
+    tenant-id: 1
     name: DL/T 645 Driver
     code: Dlt645Driver
     type: DRIVER_CLIENT

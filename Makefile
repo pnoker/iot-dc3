@@ -223,7 +223,7 @@ validate-permissions:
 validate-python:
 	$(PYTHON) -m py_compile dc3/bin/*.py
 
-validate-scripts: validate-python validate-secrets validate-compose-vars validate-todo-ownership validate-driver-coverage validate-driver-config
+validate-scripts: validate-python validate-secrets validate-compose-vars validate-todo-ownership validate-driver-coverage validate-driver-config validate-rabbitmq-definitions
 	$(NODE) --check dc3/bin/dev.mjs
 	bash -n dc3/bin/*.sh
 
@@ -253,6 +253,9 @@ validate-driver-coverage:
 
 validate-driver-config:
 	$(PYTHON) dc3/bin/check_driver_config.py
+
+validate-rabbitmq-definitions:
+	$(PYTHON) dc3/bin/check_rabbitmq_definitions.py
 
 validate-documentation:
 	$(PYTHON) dc3/bin/check_documentation.py

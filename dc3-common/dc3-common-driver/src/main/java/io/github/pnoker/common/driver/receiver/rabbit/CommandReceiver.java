@@ -106,7 +106,8 @@ public class CommandReceiver {
     @Dc3Listener(
             topic = MqTopic.COMMAND,
             group = "${dc3.driver.client}",
-            keyPattern = "${dc3.driver.service}.${dc3.driver.node}")
+            keyPattern = "${dc3.driver.tenantId}.${dc3.driver.service}.${dc3.driver.node}",
+            tenantId = "${dc3.driver.tenantId}")
     public Mono<Void> commandReceive(MqReceived<CommandCallDTO> message, Acknowledgment ack) {
         CommandCallDTO entityDTO = message.payload();
         return Mono.defer(() -> {

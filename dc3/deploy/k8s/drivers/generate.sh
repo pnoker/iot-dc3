@@ -29,7 +29,7 @@ while read -r driver; do
   if [[ "$driver" == "listening-virtual" ]]; then
     # Inbound device sockets: expose the TCP/UDP listener ports (the NodePort
     # itself lives in service-listening-virtual.yaml).
-    awk '/name: dc3-secrets/ { print; print "          ports:"; print "            - name: tcp"; print "              containerPort: 6270"; print "              protocol: TCP"; print "            - name: udp"; print "              containerPort: 6271"; print "              protocol: UDP"; next } { print }' \
+    awk 'BEGIN { inserted=0 } /name: dc3-secrets/ && !inserted { print; print "          ports:"; print "            - name: tcp"; print "              containerPort: 6270"; print "              protocol: TCP"; print "            - name: udp"; print "              containerPort: 6271"; print "              protocol: UDP"; inserted=1; next } { print }' \
       "$DIR/driver-${driver}.yaml" > "$DIR/driver-${driver}.yaml.tmp"
     mv "$DIR/driver-${driver}.yaml.tmp" "$DIR/driver-${driver}.yaml"
   fi

@@ -24,6 +24,8 @@ import io.github.pnoker.common.mq.message.WireMqMessage;
 import io.github.pnoker.common.utils.JsonUtil;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanContext;
+import java.lang.reflect.Method;
+import java.lang.reflect.RecordComponent;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
@@ -61,6 +63,7 @@ public final class EnvelopeCodec {
             headers.putAll(message.getHeaders());
         }
         headers.put(MqHeaders.DC3_TYPE, payload.getClass().getName());
+        stampTenant(headers, payload);
         String requestId = currentRequestId();
         if (Objects.nonNull(requestId)) {
             headers.put(MqHeaders.REQUEST_ID, requestId);
@@ -72,6 +75,50 @@ public final class EnvelopeCodec {
                 body,
                 headers,
                 Objects.isNull(message.getDelay()) ? java.time.Duration.ZERO : message.getDelay());
+    }
+
+    private static void stampTenant(Map<String, String> headers, Object payload) {
+        String tenantId = tenantIdOf(payload);
+        String existing = headers.get(MqHeaders.TENANT_ID);
+        if (Objects.isNull(tenantId)) {
+            return;
+        }
+        if (Objects.nonNull(existing) && !existing.equals(tenantId)) {
+            throw new IllegalArgumentException("MQ tenant header conflicts with payload tenantId");
+        }
+        headers.put(MqHeaders.TENANT_ID, tenantId);
+    }
+
+    private static String tenantIdOf(Object payload) {
+        if (Objects.isNull(payload)) {
+            return null;
+        }
+        try {
+            Object value = null;
+            if (payload.getClass().isRecord()) {
+                for (RecordComponent component : payload.getClass().getRecordComponents()) {
+                    if ("tenantId".equals(component.getName())) {
+                        value = component.getAccessor().invoke(payload);
+                        break;
+                    }
+                }
+            } else {
+                boolean found = false;
+                for (Class<?> type = payload.getClass(); !found && Objects.nonNull(type); type = type.getSuperclass()) {
+                    try {
+                        Method accessor = type.getDeclaredMethod("getTenantId");
+                        found = true;
+                        accessor.setAccessible(true);
+                        value = accessor.invoke(payload);
+                    } catch (NoSuchMethodException ignored) {
+                        continue;
+                    }
+                }
+            }
+            return Objects.isNull(value) ? null : String.valueOf(value);
+        } catch (ReflectiveOperationException | SecurityException ignored) {
+            return null;
+        }
     }
 
     /**

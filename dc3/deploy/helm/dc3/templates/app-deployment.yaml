@@ -65,6 +65,19 @@ env:
   - name: APP_API_PORT
     value: "8000"
   {{- end }}
+  {{- if or (eq $name "manager") (eq $name "data") }}
+env:
+  - name: RABBITMQ_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: {{ include "dc3.secretName" $ }}
+        key: RABBITMQ_{{ upper $name }}_USERNAME
+  - name: RABBITMQ_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: {{ include "dc3.secretName" $ }}
+        key: RABBITMQ_{{ upper $name }}_PASSWORD
+  {{- end }}
 ports:
   - name: http
     containerPort: {{ $svc.httpPort }}

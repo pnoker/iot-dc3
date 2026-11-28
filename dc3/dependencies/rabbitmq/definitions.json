@@ -8,6 +8,34 @@
         "administrator"
       ],
       "limits": {}
+    },
+    {
+      "name": "@RABBITMQ_MANAGER_USERNAME@",
+      "password_hash": "@RABBITMQ_MANAGER_PASSWORD_HASH@",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": [],
+      "limits": {}
+    },
+    {
+      "name": "@RABBITMQ_DATA_USERNAME@",
+      "password_hash": "@RABBITMQ_DATA_PASSWORD_HASH@",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": [],
+      "limits": {}
+    },
+    {
+      "name": "@RABBITMQ_DRIVER_USERNAME@",
+      "password_hash": "@RABBITMQ_DRIVER_PASSWORD_HASH@",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": [],
+      "limits": {}
+    },
+    {
+      "name": "@RABBITMQ_SINGLE_USERNAME@",
+      "password_hash": "@RABBITMQ_SINGLE_PASSWORD_HASH@",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": [],
+      "limits": {}
     }
   ],
   "vhosts": [
@@ -25,9 +53,185 @@
       "configure": ".*",
       "write": ".*",
       "read": ".*"
+    },
+    {
+      "user": "@RABBITMQ_MANAGER_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "configure": "^dc3\\.q\\.metadata\\.driver\\..*$",
+      "write": "^dc3\\.e\\.metadata$",
+      "read": "^dc3\\.q\\.metadata\\.driver\\..*$"
+    },
+    {
+      "user": "@RABBITMQ_DATA_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "configure": "^dc3\\.q\\.(value\\.point|point_value_dead|point_command_dead|command_dead|point_command_result|command_result|event\\.report|notify\\.task|state\\.driver|state\\.device|alarm\\.driver|alarm\\.device|state_timeout\\..*)$",
+      "write": "^dc3\\.e\\.(point_command|command|value|event|alarm|state|state_timeout_delay|state_timeout_check|point_value_dead|point_command_dead|command_dead|point_command_result|command_result)$",
+      "read": "^dc3\\.q\\.(value\\.point|point_value_dead|point_command_dead|command_dead|point_command_result|command_result|event\\.report|notify\\.task|state\\.driver|state\\.device|alarm\\.driver|alarm\\.device|state_timeout\\..*)$"
+    },
+    {
+      "user": "@RABBITMQ_DRIVER_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "configure": "^dc3\\.q\\.(command|point_command|metadata\\.driver)\\..*$",
+      "write": "^dc3\\.e\\.(point_value|event|command_result|point_command_result|state|alarm)$",
+      "read": "^dc3\\.q\\.(command|point_command|metadata\\.driver)\\..*$"
+    },
+    {
+      "user": "@RABBITMQ_SINGLE_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "configure": "^dc3\\.q\\.(metadata\\.driver|value\\.point|point_value_dead|point_command_dead|command_dead|point_command_result|command_result|event\\.report|notify\\.task|state\\.driver|state\\.device|alarm\\.driver|alarm\\.device|state_timeout\\..*)$",
+      "write": "^dc3\\.e\\.(metadata|point_command|command|value|event|alarm|state|state_timeout_delay|state_timeout_check|point_value_dead|point_command_dead|command_dead|point_command_result|command_result)$",
+      "read": "^dc3\\.q\\.(metadata\\.driver|value\\.point|point_value_dead|point_command_dead|command_dead|point_command_result|command_result|event\\.report|notify\\.task|state\\.driver|state\\.device|alarm\\.driver|alarm\\.device|state_timeout\\..*)$"
     }
   ],
-  "topic_permissions": [],
+  "topic_permissions": [
+    {
+      "user": "@RABBITMQ_MANAGER_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.metadata",
+      "write": "^dc3\\.r\\.metadata\\.driver\\.[0-9]+\\..*$",
+      "read": "^dc3\\.r\\.metadata\\.driver\\.[0-9]+\\..*$"
+    },
+    {
+      "user": "@RABBITMQ_DATA_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.command",
+      "write": "^dc3\\.r\\.command\\.[0-9]+\\..*$",
+      "read": "^$"
+    },
+    {
+      "user": "@RABBITMQ_DATA_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.point_command",
+      "write": "^dc3\\.r\\.point_command\\.[0-9]+\\..*$",
+      "read": "^$"
+    },
+    {
+      "user": "@RABBITMQ_DRIVER_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.command",
+      "write": "^$",
+      "read": "^dc3\\.r\\.command\\.[0-9]+\\..*$"
+    },
+    {
+      "user": "@RABBITMQ_DRIVER_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.point_command",
+      "write": "^$",
+      "read": "^dc3\\.r\\.point_command\\.[0-9]+\\..*$"
+    },
+    {
+      "user": "@RABBITMQ_DRIVER_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.metadata",
+      "write": "^$",
+      "read": "^dc3\\.r\\.metadata\\.driver\\.[0-9]+\\..*$"
+    },
+    {
+      "user": "@RABBITMQ_DRIVER_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.state",
+      "write": "^dc3\\.r\\.state\\.(driver|device)\\.[0-9]+\\..*$",
+      "read": "^$"
+    },
+    {
+      "user": "@RABBITMQ_DRIVER_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.alarm",
+      "write": "^dc3\\.r\\.alarm\\.(driver|device)\\.[0-9]+\\..*$",
+      "read": "^$"
+    },
+    {
+      "user": "@RABBITMQ_DRIVER_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.value",
+      "write": "^dc3\\.r\\.value\\.point\\.[0-9]+\\..*$",
+      "read": "^$"
+    },
+    {
+      "user": "@RABBITMQ_DRIVER_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.event",
+      "write": "^dc3\\.r\\.event\\.[0-9]+\\..*$",
+      "read": "^$"
+    },
+    {
+      "user": "@RABBITMQ_DRIVER_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.command_result",
+      "write": "^dc3\\.r\\.command_result\\.[0-9]+\\..*$",
+      "read": "^$"
+    },
+    {
+      "user": "@RABBITMQ_DRIVER_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.point_command_result",
+      "write": "^dc3\\.r\\.point_command_result\\.[0-9]+\\..*$",
+      "read": "^$"
+    },
+    {
+      "user": "@RABBITMQ_SINGLE_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.command",
+      "write": "^dc3\\.r\\.command\\.[0-9]+\\..*$",
+      "read": ".*"
+    },
+    {
+      "user": "@RABBITMQ_SINGLE_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.point_command",
+      "write": "^dc3\\.r\\.point_command\\.[0-9]+\\..*$",
+      "read": ".*"
+    },
+    {
+      "user": "@RABBITMQ_SINGLE_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.metadata",
+      "write": "^dc3\\.r\\.metadata\\.driver\\.[0-9]+\\..*$",
+      "read": ".*"
+    },
+    {
+      "user": "@RABBITMQ_SINGLE_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.state",
+      "write": "^dc3\\.r\\.state\\.(driver|device)\\.[0-9]+\\..*$",
+      "read": ".*"
+    },
+    {
+      "user": "@RABBITMQ_SINGLE_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.alarm",
+      "write": "^dc3\\.r\\.alarm\\.(driver|device)\\.[0-9]+\\..*$",
+      "read": ".*"
+    },
+    {
+      "user": "@RABBITMQ_SINGLE_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.value",
+      "write": "^dc3\\.r\\.value\\.point\\.[0-9]+\\..*$",
+      "read": ".*"
+    },
+    {
+      "user": "@RABBITMQ_SINGLE_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.event",
+      "write": "^dc3\\.r\\.event\\.[0-9]+\\..*$",
+      "read": ".*"
+    },
+    {
+      "user": "@RABBITMQ_SINGLE_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.command_result",
+      "write": "^dc3\\.r\\.command_result\\.[0-9]+\\..*$",
+      "read": ".*"
+    },
+    {
+      "user": "@RABBITMQ_SINGLE_USERNAME@",
+      "vhost": "@RABBITMQ_DEFAULT_VHOST@",
+      "exchange": "dc3.e.point_command_result",
+      "write": "^dc3\\.r\\.point_command_result\\.[0-9]+\\..*$",
+      "read": ".*"
+    }
+  ],
   "parameters": [],
   "global_parameters": [],
   "policies": [],

@@ -55,6 +55,16 @@ spec:
               value: ""
             - name: AUTH_HMAC_SECRET
               value: ""
+            - name: RABBITMQ_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: dc3-secrets
+                  key: RABBITMQ_DRIVER_USERNAME
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dc3-secrets
+                  key: RABBITMQ_DRIVER_PASSWORD
           resources:
             requests:
               cpu: 50m

@@ -56,15 +56,20 @@ public class CommandResultReceiver {
             return Mono.empty();
         }
 
-        Long tenantId = resultDTO.tenantId() != null ? resultDTO.tenantId() : tenantId(message);
-        if (tenantId == null || tenantId <= 0 || resultDTO.status() == null) {
+        Long payloadTenantId = resultDTO.tenantId();
+        Long headerTenantId = tenantId(message);
+        if (payloadTenantId == null
+                || payloadTenantId <= 0
+                || headerTenantId == null
+                || !payloadTenantId.equals(headerTenantId)
+                || resultDTO.status() == null) {
             ack.reject(false);
             return Mono.empty();
         }
         log.info("Receive command result: recordId={}, status={}", resultDTO.recordId(), resultDTO.status());
         return historyStore
                 .complete(
-                        tenantId,
+                        payloadTenantId,
                         resultDTO.recordId(),
                         resultDTO.status(),
                         resultDTO.resultValues() == null

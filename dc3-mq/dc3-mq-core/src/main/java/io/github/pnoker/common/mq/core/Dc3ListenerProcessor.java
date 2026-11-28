@@ -123,6 +123,7 @@ public class Dc3ListenerProcessor implements SmartInitializingSingleton, Applica
         Environment environment = applicationContext.getEnvironment();
         String keyPattern = environment.resolvePlaceholders(annotation.keyPattern());
         String group = environment.resolvePlaceholders(annotation.group());
+        long tenantId = parseTenantId(environment.resolvePlaceholders(annotation.tenantId()), method);
 
         ResolvableType parameter = ResolvableType.forMethodParameter(method, 0);
         Class<?> acknowledgmentType =
@@ -156,7 +157,8 @@ public class Dc3ListenerProcessor implements SmartInitializingSingleton, Applica
                 group,
                 null,
                 payloadType,
-                annotation.deadLetter());
+                annotation.deadLetter(),
+                tenantId);
 
         if (batch) {
             adapter.subscribeBatch(spec, batchBridge(bean, method, payloadType));
@@ -164,13 +166,27 @@ public class Dc3ListenerProcessor implements SmartInitializingSingleton, Applica
             adapter.subscribe(spec, deliveryBridge(bean, method, payloadType));
         }
         log.info(
-                "Dc3Listener registered, bean={}, method={}, topic={}, mode={}, delivery={}, keyPattern={}",
+                "Dc3Listener registered, bean={}, method={}, topic={}, mode={}, delivery={}, keyPattern={}, tenantId={}",
                 method.getDeclaringClass().getSimpleName(),
                 method.getName(),
                 annotation.topic(),
                 annotation.mode(),
                 spec.delivery(),
-                keyPattern);
+                keyPattern,
+                tenantId);
+    }
+
+    private long parseTenantId(String value, Method method) {
+        try {
+            long tenantId = Long.parseLong(value);
+            if (tenantId <= 0) {
+                throw new IllegalArgumentException("tenantId must be positive");
+            }
+            return tenantId;
+        } catch (RuntimeException error) {
+            throw new IllegalStateException(
+                    "@Dc3Listener tenantId must resolve to a positive number: " + method, error);
+        }
     }
 
     @SuppressWarnings("unchecked")

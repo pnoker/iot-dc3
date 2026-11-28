@@ -68,7 +68,8 @@ public class MetadataReceiver {
             topic = MqTopic.METADATA,
             mode = SubscriptionMode.BROADCAST,
             group = "${dc3.driver.client}",
-            keyPattern = "${dc3.driver.service}")
+            keyPattern = "${dc3.driver.tenantId}.${dc3.driver.service}",
+            tenantId = "${dc3.driver.tenantId}")
     public Mono<Void> metadataReceive(MqReceived<MetadataEventDTO> message, Acknowledgment ack) {
         MetadataEventDTO entityDTO = message.payload();
         return Mono.defer(() -> {

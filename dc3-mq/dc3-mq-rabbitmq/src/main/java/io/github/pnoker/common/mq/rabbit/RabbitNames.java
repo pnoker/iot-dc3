@@ -17,10 +17,9 @@
 package io.github.pnoker.common.mq.rabbit;
 
 /**
- * Physical RabbitMQ names — adapter-private. Values are byte-for-byte identical to the
- * pre-port {@code RabbitConstant} layout (including the {@code dc3.rabbit.tag}
- * environment prefix read at class initialization), so existing deployments keep
- * their topology. The dead register/mqtt constants are intentionally not carried over.
+ * Physical RabbitMQ names — adapter-private. Values keep the {@code dc3.rabbit.tag}
+ * environment prefix and add a tenant segment to driver-owned routing keys and queues,
+ * so a compromised driver cannot subscribe to another tenant's command stream.
  *
  * @author pnoker
  * @since 2026.8.19
@@ -28,11 +27,10 @@ package io.github.pnoker.common.mq.rabbit;
 public final class RabbitNames {
 
     // ===== Routing prefixes (publish side composes prefix + semantic partition key) =====
-    // The tag situation deliberately mirrors the pre-port constants byte-for-byte: most
-    // routing-key prefixes were declared WITHOUT the environment tag while command,
-    // command_result and event were declared WITH it. Bindings and publish routing keys
-    // always matched within each pair, so the inconsistency was invisible on the wire —
-    // and must now be preserved exactly.
+    // The tag situation deliberately mirrors the historical constants: most routing-key
+    // prefixes are untagged while command, command_result and event are tagged. Bindings
+    // and publish routing keys always match within each pair; driver-owned keys now add
+    // a numeric tenant segment between the prefix and semantic partition key.
     public static final String ROUTING_STATE_PREFIX = "dc3.r.state.";
     public static final String ROUTING_ALARM_PREFIX = "dc3.r.alarm.";
     public static final String ROUTING_DRIVER_METADATA_PREFIX = "dc3.r.metadata.driver.";
@@ -85,6 +83,149 @@ public final class RabbitNames {
     public static final String ROUTING_EVENT_PREFIX = TAG + "dc3.r.event.";
     public static final String ROUTING_COMMAND_PREFIX = TAG + "dc3.r.command.";
     public static final String ROUTING_COMMAND_RESULT_PREFIX = TAG + "dc3.r.command_result.";
+
+    /**
+     * Build the tenant-scoped state routing key.
+     *
+     * @param tenantId tenant identifier
+     * @param key      semantic partition key
+     * @return full routing key
+     */
+    public static String routingState(long tenantId, String key) {
+        return ROUTING_STATE_PREFIX + tenantId + "." + key;
+    }
+
+    /**
+     * Build the tenant-scoped alarm routing key.
+     *
+     * @param tenantId tenant identifier
+     * @param key      semantic partition key
+     * @return full routing key
+     */
+    public static String routingAlarm(long tenantId, String key) {
+        return ROUTING_ALARM_PREFIX + tenantId + "." + key;
+    }
+
+    /**
+     * Build the tenant-scoped metadata routing key.
+     *
+     * @param tenantId tenant identifier
+     * @param key      semantic partition key
+     * @return full routing key
+     */
+    public static String routingDriverMetadata(long tenantId, String key) {
+        return ROUTING_DRIVER_METADATA_PREFIX + tenantId + "." + key;
+    }
+
+    /**
+     * Build the tenant-scoped point-command routing key.
+     *
+     * @param tenantId tenant identifier
+     * @param key      semantic partition key
+     * @return full routing key
+     */
+    public static String routingPointCommand(long tenantId, String key) {
+        return ROUTING_POINT_COMMAND_PREFIX + tenantId + "." + key;
+    }
+
+    /**
+     * Build the tenant-scoped point-value routing key.
+     *
+     * @param tenantId tenant identifier
+     * @param key      semantic partition key
+     * @return full routing key
+     */
+    public static String routingPointValue(long tenantId, String key) {
+        return ROUTING_POINT_VALUE_PREFIX + tenantId + "." + key;
+    }
+
+    /**
+     * Build the tenant-scoped notify-task routing key.
+     *
+     * @param tenantId tenant identifier
+     * @param key      semantic partition key
+     * @return full routing key
+     */
+    public static String routingNotifyTask(long tenantId, String key) {
+        return ROUTING_NOTIFY_TASK_PREFIX + tenantId + "." + key;
+    }
+
+    /**
+     * Build the tenant-scoped point-command-result routing key.
+     *
+     * @param tenantId tenant identifier
+     * @param key      semantic partition key
+     * @return full routing key
+     */
+    public static String routingPointCommandResult(long tenantId, String key) {
+        return ROUTING_POINT_COMMAND_RESULT_PREFIX + tenantId + "." + key;
+    }
+
+    /**
+     * Build the tenant-scoped command routing key.
+     *
+     * @param tenantId tenant identifier
+     * @param key      semantic partition key
+     * @return full routing key
+     */
+    public static String routingCommand(long tenantId, String key) {
+        return ROUTING_COMMAND_PREFIX + tenantId + "." + key;
+    }
+
+    /**
+     * Build the tenant-scoped command-result routing key.
+     *
+     * @param tenantId tenant identifier
+     * @param key      semantic partition key
+     * @return full routing key
+     */
+    public static String routingCommandResult(long tenantId, String key) {
+        return ROUTING_COMMAND_RESULT_PREFIX + tenantId + "." + key;
+    }
+
+    /**
+     * Build the tenant-scoped event routing key.
+     *
+     * @param tenantId tenant identifier
+     * @param key      semantic partition key
+     * @return full routing key
+     */
+    public static String routingEvent(long tenantId, String key) {
+        return ROUTING_EVENT_PREFIX + tenantId + "." + key;
+    }
+
+    /**
+     * Build the tenant-scoped driver metadata queue name.
+     *
+     * @param tenantId tenant identifier
+     * @param client   driver client identifier
+     * @return full queue name
+     */
+    public static String queueDriverMetadata(long tenantId, String client) {
+        return QUEUE_DRIVER_METADATA_PREFIX + tenantId + "." + client;
+    }
+
+    /**
+     * Build the tenant-scoped point-command queue name.
+     *
+     * @param tenantId tenant identifier
+     * @param client   driver client identifier
+     * @return full queue name
+     */
+    public static String queuePointCommand(long tenantId, String client) {
+        return QUEUE_POINT_COMMAND_PREFIX + tenantId + "." + client;
+    }
+
+    /**
+     * Build the tenant-scoped command queue name.
+     *
+     * @param tenantId tenant identifier
+     * @param client   driver client identifier
+     * @return full queue name
+     */
+    public static String queueCommand(long tenantId, String client) {
+        return QUEUE_COMMAND_PREFIX + tenantId + "." + client;
+    }
 
     private RabbitNames() {
         throw new IllegalStateException("Utility class");

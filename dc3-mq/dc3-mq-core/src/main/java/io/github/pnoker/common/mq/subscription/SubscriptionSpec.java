@@ -37,6 +37,7 @@ import java.time.Duration;
  * @param instanceTtl       per-instance queue/subscription expiry, null = never expire
  * @param payloadType       type the listener expects
  * @param deadLetterEnabled whether rejects route to the topic's dead-letter
+ * @param tenantId          tenant scope used by broker-side queue and routing-key isolation
  * @author pnoker
  * @since 2026.8.19
  */
@@ -49,7 +50,8 @@ public record SubscriptionSpec(
         String group,
         Duration instanceTtl,
         Class<?> payloadType,
-        boolean deadLetterEnabled) {
+        boolean deadLetterEnabled,
+        long tenantId) {
 
     /**
      * Convenience factory: load-balanced, latency-profile, single delivery on the
@@ -69,6 +71,7 @@ public record SubscriptionSpec(
                 "",
                 null,
                 payloadType,
-                true);
+                true,
+                1L);
     }
 }

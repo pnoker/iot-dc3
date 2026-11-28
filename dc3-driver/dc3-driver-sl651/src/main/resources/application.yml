@@ -18,6 +18,7 @@
 dc3:
   driver:
     tenant: default
+    tenant-id: 1
     name: SL651 Hydrological Telemetry Driver
     code: Sl651Driver
     type: DRIVER_CLIENT

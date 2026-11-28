@@ -47,7 +47,7 @@ public class DeviceAlarmReceiver {
      * @param message   the raw message carrying the delivery tag
      * @param ack       acknowledgment handle for the message
      */
-    @Dc3Listener(topic = MqTopic.ALARM, keyPattern = "device.*")
+    @Dc3Listener(topic = MqTopic.ALARM, keyPattern = "device.*.*")
     public Mono<Void> deviceAlarmReceive(MqReceived<DeviceAlarmDTO> message, Acknowledgment ack) {
         DeviceAlarmDTO entityDTO = message.payload();
         log.debug(

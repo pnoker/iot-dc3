@@ -39,7 +39,8 @@ public final class MqHeaders {
     public static final String REQUEST_ID = RequestIdConstant.HEADER;
 
     /**
-     * Tenant id mirrored for operational filtering; tenant scoping itself lives in the payload.
+     * Tenant id derived from the payload and mirrored for broker routing. Consumers must
+     * still cross-check it against the payload before trusting a tenant-scoped update.
      */
     public static final String TENANT_ID = "tenant-id";
 

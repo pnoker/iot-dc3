@@ -168,6 +168,8 @@ services:
         condition: service_healthy
     environment:
       <<: *center-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_MANAGER_USERNAME:-dc3-manager}
+      RABBITMQ_PASSWORD: ${RABBITMQ_MANAGER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-center-manager
     hostname: dc3-center-manager
     volumes:
@@ -194,6 +196,8 @@ services:
         condition: service_healthy
     environment:
       <<: *center-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DATA_USERNAME:-dc3-data}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DATA_PASSWORD:-dc3dc3dc3}
     container_name: dc3-center-data
     hostname: dc3-center-data
     volumes:
@@ -263,6 +267,8 @@ services:
       - "${DC3_BIND_HOST:-127.0.0.1}:${DC3_LISTENING_VIRTUAL_UDP_PORT:-6271}:6271"
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-listening-virtual
     hostname: dc3-driver-listening-virtual
     volumes:
@@ -282,6 +288,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-modbus-tcp
     hostname: dc3-driver-modbus-tcp
     volumes:
@@ -301,6 +309,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-modbus-rtu
     hostname: dc3-driver-modbus-rtu
     volumes:
@@ -320,6 +330,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-mqtt
     hostname: dc3-driver-mqtt
     volumes:
@@ -339,6 +351,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-opc-da
     hostname: dc3-driver-opc-da
     volumes:
@@ -358,6 +372,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-opc-ua
     hostname: dc3-driver-opc-ua
     volumes:
@@ -377,6 +393,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-plcs7
     hostname: dc3-driver-plcs7
     volumes:
@@ -396,6 +414,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-virtual
     hostname: dc3-driver-virtual
     volumes:
@@ -415,6 +435,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-bacnet-ip
     hostname: dc3-driver-bacnet-ip
     volumes:
@@ -434,6 +456,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-fins
     hostname: dc3-driver-fins
     volumes:
@@ -453,6 +477,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-melsec
     hostname: dc3-driver-melsec
     volumes:
@@ -472,6 +498,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-ethernet-ip
     hostname: dc3-driver-ethernet-ip
     volumes:
@@ -491,6 +519,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-iec104
     hostname: dc3-driver-iec104
     volumes:
@@ -510,6 +540,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-sl651
     hostname: dc3-driver-sl651
     volumes:
@@ -529,6 +561,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-snmp
     hostname: dc3-driver-snmp
     volumes:
@@ -548,6 +582,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-dlms
     hostname: dc3-driver-dlms
     volumes:
@@ -567,6 +603,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-coap
     hostname: dc3-driver-coap
     volumes:
@@ -586,6 +624,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-lwm2m
     hostname: dc3-driver-lwm2m
     volumes:
@@ -605,6 +645,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-http
     hostname: dc3-driver-http
     volumes:
@@ -624,6 +666,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-serial
     hostname: dc3-driver-serial
     volumes:
@@ -643,6 +687,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-tcp-udp
     hostname: dc3-driver-tcp-udp
     volumes:
@@ -662,6 +708,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-mysql
     hostname: dc3-driver-mysql
     volumes:
@@ -681,6 +729,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-postgresql
     hostname: dc3-driver-postgresql
     volumes:
@@ -700,6 +750,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-oracle
     hostname: dc3-driver-oracle
     volumes:
@@ -719,6 +771,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-sqlserver
     hostname: dc3-driver-sqlserver
     volumes:
@@ -738,6 +792,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-ble
     hostname: dc3-driver-ble
     volumes:
@@ -757,6 +813,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-can
     hostname: dc3-driver-can
     volumes:
@@ -776,6 +834,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-dlt645
     hostname: dc3-driver-dlt645
     volumes:
@@ -795,6 +855,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-dnp3
     hostname: dc3-driver-dnp3
     volumes:
@@ -814,6 +876,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-iec61850
     hostname: dc3-driver-iec61850
     volumes:
@@ -833,6 +897,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-kafka
     hostname: dc3-driver-kafka
     volumes:
@@ -852,6 +918,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-knx
     hostname: dc3-driver-knx
     volumes:
@@ -871,6 +939,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-lorawan
     hostname: dc3-driver-lorawan
     volumes:
@@ -890,6 +960,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-mbus
     hostname: dc3-driver-mbus
     volumes:
@@ -909,6 +981,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-redis
     hostname: dc3-driver-redis
     volumes:
@@ -928,6 +1002,8 @@ services:
         condition: service_healthy
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     container_name: dc3-driver-zigbee
     hostname: dc3-driver-zigbee
     volumes:

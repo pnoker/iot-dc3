@@ -56,6 +56,13 @@ public class DriverProperties {
     private String tenant;
 
     /**
+     * Numeric tenant identifier used by RabbitMQ routing and queue isolation.
+     */
+    @NotNull(message = "Tenant id can't be empty")
+    @Min(1)
+    private Long tenantId = 1L;
+
+    /**
      * Driver runtime type.
      */
     @NotNull(message = "Driver type can't be empty")

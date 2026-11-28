@@ -48,6 +48,17 @@ spec:
                 name: dc3-config
             - secretRef:
                 name: dc3-secrets
+          env:
+            - name: RABBITMQ_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: dc3-secrets
+                  key: RABBITMQ_DATA_USERNAME
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dc3-secrets
+                  key: RABBITMQ_DATA_PASSWORD
           ports:
             - name: http
               containerPort: 8500

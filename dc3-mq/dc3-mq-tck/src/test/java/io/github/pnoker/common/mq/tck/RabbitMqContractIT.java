@@ -107,6 +107,6 @@ class RabbitMqContractIT extends AbstractMqContractTest {
         Awaitility.await("queue expires after instance stop")
                 .atMost(Duration.ofSeconds(5))
                 .pollInterval(Duration.ofMillis(200))
-                .until(() -> Objects.isNull(admin.getQueueProperties("dc3.q.point_command." + group)));
+                .until(() -> Objects.isNull(admin.getQueueProperties("dc3.q.point_command.1." + group)));
     }
 }

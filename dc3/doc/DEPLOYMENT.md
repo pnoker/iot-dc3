@@ -197,6 +197,9 @@ Apply every item before connecting real devices:
    still boots. Never
    commit
    `secret.env` / `values-production.yaml` with real values.
+   RabbitMQ is provisioned with service users (`dc3-manager`, `dc3-data`, `dc3-driver`, and `dc3-single` for the single
+   topology); override `RABBITMQ_*_USERNAME` / `RABBITMQ_*_PASSWORD` per environment so a compromised service cannot
+   reuse the broker administrator account.
 2. **Driver identity** - derive `DC3_DRIVER_CREDENTIAL` per tenant with
    `python3 dc3/bin/driver_credential.py <tenant-code>`. Drivers receive only this tenant-scoped credential, never the
    platform `DC3_SECURITY_KEY` or the center-to-center `AUTH_HMAC_SECRET`.

@@ -107,7 +107,8 @@ public abstract class AbstractMqContractTest {
                 group + "-" + RUN,
                 null,
                 TestPayload.class,
-                true);
+                true,
+                1L);
     }
 
     /**
@@ -131,7 +132,8 @@ public abstract class AbstractMqContractTest {
                 group + "-" + RUN,
                 instanceTtl,
                 TestPayload.class,
-                true);
+                true,
+                1L);
     }
 
     /**
@@ -147,7 +149,8 @@ public abstract class AbstractMqContractTest {
                 group + "-" + RUN,
                 null,
                 TestPayload.class,
-                true);
+                true,
+                1L);
     }
 
     /**
@@ -163,7 +166,8 @@ public abstract class AbstractMqContractTest {
                 "tck-batch-" + RUN,
                 null,
                 TestPayload.class,
-                true);
+                true,
+                1L);
     }
 
     /**
@@ -220,7 +224,7 @@ public abstract class AbstractMqContractTest {
      * Uniquely identified payload for correlation across broker round-trips.
      */
     protected final TestPayload payload(String text) {
-        return new TestPayload(UUID.randomUUID().toString(), text);
+        return new TestPayload(UUID.randomUUID().toString(), text, 1L);
     }
 
     /**
@@ -432,7 +436,11 @@ public abstract class AbstractMqContractTest {
     /**
      * Simple wire payload with a unique marker per message.
      */
-    public record TestPayload(String id, String text) {}
+    public record TestPayload(String id, String text, Long tenantId) {
+        public TestPayload(String id, String text) {
+            this(id, text, 1L);
+        }
+    }
 
     /**
      * Collector pairing received payloads with their headers.

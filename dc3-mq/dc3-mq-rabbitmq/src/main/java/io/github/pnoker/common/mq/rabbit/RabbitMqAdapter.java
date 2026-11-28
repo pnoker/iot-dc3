@@ -56,8 +56,8 @@ import reactor.core.publisher.Mono;
 
 /**
  * RabbitMQ implementation of the broker port. Publishes pre-serialized wire messages
- * (byte-for-byte the same JSON + headers the pre-port Jackson converter produced,
- * including the legacy {@code __TypeId__} header for rolling upgrades) and builds one
+ * (the same JSON + standardized headers as the broker-neutral port, including the legacy
+ * {@code __TypeId__} header and the tenant stamp used for tenant-scoped routing) and builds one
  * listener container per subscription with the same concurrency/prefetch/ack/retry
  * semantics the pre-port container factories had.
  *
@@ -411,21 +411,49 @@ public class RabbitMqAdapter implements BrokerAdapter {
 
     private String routingKeyOf(WireMqMessage message) {
         String key = Objects.toString(message.partitionKey(), "");
+        long tenantId = tenantIdOf(message);
         return switch (message.topic()) {
-            case STATE -> RabbitNames.ROUTING_STATE_PREFIX + key;
-            case ALARM -> RabbitNames.ROUTING_ALARM_PREFIX + key;
-            case METADATA -> RabbitNames.ROUTING_DRIVER_METADATA_PREFIX + key;
-            case POINT_COMMAND -> RabbitNames.ROUTING_POINT_COMMAND_PREFIX + key;
-            case POINT_VALUE -> RabbitNames.ROUTING_POINT_VALUE_PREFIX + key;
-            case EVENT -> RabbitNames.ROUTING_EVENT_PREFIX + key;
-            case COMMAND -> RabbitNames.ROUTING_COMMAND_PREFIX + key;
-            case COMMAND_RESULT -> RabbitNames.ROUTING_COMMAND_RESULT_PREFIX + key;
-            case POINT_COMMAND_RESULT -> RabbitNames.ROUTING_POINT_COMMAND_RESULT_PREFIX + key;
-            case NOTIFY_TASK -> RabbitNames.ROUTING_NOTIFY_TASK_PREFIX + key;
+            case STATE -> RabbitNames.routingState(tenantId, key);
+            case ALARM -> RabbitNames.routingAlarm(tenantId, key);
+            case METADATA -> RabbitNames.routingDriverMetadata(tenantId, key);
+            case POINT_COMMAND -> RabbitNames.routingPointCommand(tenantId, key);
+            case POINT_VALUE -> RabbitNames.routingPointValue(tenantId, key);
+            case EVENT -> RabbitNames.routingEvent(tenantId, key);
+            case COMMAND -> RabbitNames.routingCommand(tenantId, key);
+            case COMMAND_RESULT -> RabbitNames.routingCommandResult(tenantId, key);
+            case POINT_COMMAND_RESULT -> RabbitNames.routingPointCommandResult(tenantId, key);
+            case NOTIFY_TASK -> RabbitNames.routingNotifyTask(tenantId, key);
             case STATE_TIMEOUT -> RabbitNames.ROUTING_DRIVER_TIMEOUT_DELAY;
             case DEVICE_SCAN -> RabbitNames.ROUTING_DEVICE_SCAN_TICK;
             case POINT_VALUE_DEAD, POINT_COMMAND_DEAD, COMMAND_DEAD ->
                 throw new IllegalArgumentException("Dead-letter topics are not publishable: " + message.topic());
+        };
+    }
+
+    private long tenantIdOf(WireMqMessage message) {
+        String value =
+                Objects.isNull(message.headers()) ? null : message.headers().get(MqHeaders.TENANT_ID);
+        if (Objects.isNull(value) || value.isBlank()) {
+            if (tenantRequired(message.topic())) {
+                throw new IllegalArgumentException("Tenant-scoped MQ message is missing tenantId");
+            }
+            return 1L;
+        }
+        try {
+            long tenantId = Long.parseLong(value);
+            if (tenantId <= 0) {
+                throw new IllegalArgumentException("tenantId must be positive");
+            }
+            return tenantId;
+        } catch (NumberFormatException error) {
+            throw new IllegalArgumentException("MQ tenant header is not a positive number", error);
+        }
+    }
+
+    private boolean tenantRequired(MqTopic topic) {
+        return switch (topic) {
+            case STATE_TIMEOUT, DEVICE_SCAN -> false;
+            default -> true;
         };
     }
 
@@ -443,55 +471,59 @@ public class RabbitMqAdapter implements BrokerAdapter {
     private String resolveQueue(SubscriptionSpec spec) {
         String group = spec.group();
         String keyPattern = spec.keyPattern();
+        long tenantId = spec.tenantId();
         return switch (spec.topic()) {
             case STATE ->
                 switch (keyPattern) {
-                    case "driver.*" -> grouped(RabbitNames.QUEUE_DRIVER_STATE, group);
-                    case "device.*" -> grouped(RabbitNames.QUEUE_DEVICE_STATE, group);
+                    case "driver.*.*" -> grouped(RabbitNames.QUEUE_DRIVER_STATE, group);
+                    case "device.*.*" -> grouped(RabbitNames.QUEUE_DEVICE_STATE, group);
                     default ->
                         throw new IllegalArgumentException(
-                                "STATE subscription requires keyPattern driver.* or device.*, got: " + keyPattern);
+                                "STATE subscription requires keyPattern driver.*.* or device.*.*, got: " + keyPattern);
                 };
             case ALARM ->
                 switch (keyPattern) {
-                    case "driver.*" -> grouped(RabbitNames.QUEUE_DRIVER_ALARM, group);
-                    case "device.*" -> grouped(RabbitNames.QUEUE_DEVICE_ALARM, group);
-                    case "task.*" -> grouped(RabbitNames.QUEUE_NOTIFY_TASK, group);
+                    case "driver.*.*" -> grouped(RabbitNames.QUEUE_DRIVER_ALARM, group);
+                    case "device.*.*" -> grouped(RabbitNames.QUEUE_DEVICE_ALARM, group);
+                    case "task.*.*" -> grouped(RabbitNames.QUEUE_NOTIFY_TASK, group);
                     default ->
                         throw new IllegalArgumentException(
-                                "ALARM subscription requires keyPattern driver.*, device.* or task.*, got: "
+                                "ALARM subscription requires keyPattern driver.*.*, device.*.* or task.*.*, got: "
                                         + keyPattern);
                 };
             case METADATA -> {
+                String queueName = RabbitNames.queueDriverMetadata(tenantId, group);
                 RabbitTopology.declareMetadataQueue(
-                        rabbitAdmin, group, RabbitNames.ROUTING_DRIVER_METADATA_PREFIX + keyPattern);
-                yield RabbitNames.QUEUE_DRIVER_METADATA_PREFIX + group;
+                        rabbitAdmin, queueName, RabbitNames.routingDriverMetadata(tenantId, keyPattern));
+                yield queueName;
             }
             case POINT_VALUE -> grouped(RabbitNames.QUEUE_POINT_VALUE, group);
             case EVENT -> grouped(RabbitNames.QUEUE_EVENT_REPORT, group);
             case COMMAND -> {
+                String queueName = RabbitNames.queueCommand(tenantId, group);
                 RabbitTopology.declareDriverCommandQueue(
                         rabbitAdmin,
-                        RabbitNames.QUEUE_COMMAND_PREFIX + group,
+                        queueName,
                         RabbitNames.EXCHANGE_COMMAND,
                         RabbitNames.EXCHANGE_COMMAND_DEAD,
-                        RabbitNames.ROUTING_COMMAND_PREFIX + keyPattern,
+                        RabbitNames.routingCommand(tenantId, keyPattern),
                         driverQueueExpiresMillis);
-                yield RabbitNames.QUEUE_COMMAND_PREFIX + group;
+                yield queueName;
             }
             case POINT_COMMAND -> {
+                String queueName = RabbitNames.queuePointCommand(tenantId, group);
                 int expires = Objects.nonNull(spec.instanceTtl())
                                 && !spec.instanceTtl().isZero()
                         ? (int) Math.min(spec.instanceTtl().toMillis(), Integer.MAX_VALUE)
                         : driverQueueExpiresMillis;
                 RabbitTopology.declareDriverCommandQueue(
                         rabbitAdmin,
-                        RabbitNames.QUEUE_POINT_COMMAND_PREFIX + group,
+                        queueName,
                         RabbitNames.EXCHANGE_POINT_COMMAND,
                         RabbitNames.EXCHANGE_POINT_COMMAND_DEAD,
-                        RabbitNames.ROUTING_POINT_COMMAND_PREFIX + keyPattern,
+                        RabbitNames.routingPointCommand(tenantId, keyPattern),
                         expires);
-                yield RabbitNames.QUEUE_POINT_COMMAND_PREFIX + group;
+                yield queueName;
             }
             case COMMAND_RESULT -> grouped(RabbitNames.QUEUE_COMMAND_RESULT, group);
             case POINT_COMMAND_RESULT -> grouped(RabbitNames.QUEUE_POINT_COMMAND_RESULT, group);

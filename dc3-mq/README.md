@@ -28,6 +28,8 @@ dc3:
 
 Logical topics (`MqTopic`) are mapped to broker-specific exchange/queue/topic names by each adapter. Physical names are
 implementation details and must not be referenced by business modules.
+The subscription contract carries a numeric tenant scope; adapters that support broker-side isolation use it to derive
+tenant-prefixed routing keys and tenant-scoped driver queues.
 
 ## Build and verify
 

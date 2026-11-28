@@ -26,11 +26,9 @@ import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 
 /**
- * Declares the physical RabbitMQ topology (exchanges, queues, bindings) with arguments
- * byte-for-byte identical to the pre-port {@code ExchangeConfig}/{@code DataTopicConfig}
- * layout: same names, same TTLs, same dead-letter wiring, same binding arguments. All
- * declarations are idempotent, so a rolling deployment across mixed versions converges
- * on the same topology.
+ * Declares the physical RabbitMQ topology (exchanges, queues, bindings). Shared queues
+ * use wildcard tenant bindings, while driver-owned queues use exact tenant-scoped
+ * routing keys and queue names. All declarations are idempotent.
  *
  * <p>Platform-shared queues have a descriptor table; a subscription carrying a non-blank
  * {@code group} gets a group-suffixed copy of the same queue (same arguments, same
@@ -52,7 +50,7 @@ public final class RabbitTopology {
             new SharedQueue(
                     RabbitNames.QUEUE_DRIVER_STATE,
                     RabbitNames.EXCHANGE_STATE,
-                    "dc3.r.state.driver.*",
+                    "dc3.r.state.driver.*.*",
                     30_000,
                     null,
                     null,
@@ -60,7 +58,7 @@ public final class RabbitTopology {
             new SharedQueue(
                     RabbitNames.QUEUE_DEVICE_STATE,
                     RabbitNames.EXCHANGE_STATE,
-                    "dc3.r.state.device.*",
+                    "dc3.r.state.device.*.*",
                     30_000,
                     null,
                     null,
@@ -68,7 +66,7 @@ public final class RabbitTopology {
             new SharedQueue(
                     RabbitNames.QUEUE_DRIVER_ALARM,
                     RabbitNames.EXCHANGE_ALARM,
-                    "dc3.r.alarm.driver.*",
+                    "dc3.r.alarm.driver.*.*",
                     30_000,
                     null,
                     null,
@@ -76,7 +74,7 @@ public final class RabbitTopology {
             new SharedQueue(
                     RabbitNames.QUEUE_DEVICE_ALARM,
                     RabbitNames.EXCHANGE_ALARM,
-                    "dc3.r.alarm.device.*",
+                    "dc3.r.alarm.device.*.*",
                     30_000,
                     null,
                     null,
@@ -84,7 +82,7 @@ public final class RabbitTopology {
             new SharedQueue(
                     RabbitNames.QUEUE_POINT_VALUE,
                     RabbitNames.EXCHANGE_VALUE,
-                    "dc3.r.value.point.*",
+                    "dc3.r.value.point.*.*",
                     604_800_000,
                     RabbitNames.EXCHANGE_POINT_VALUE_DEAD,
                     "#",
@@ -100,7 +98,7 @@ public final class RabbitTopology {
             new SharedQueue(
                     RabbitNames.QUEUE_NOTIFY_TASK,
                     RabbitNames.EXCHANGE_ALARM,
-                    "dc3.r.notify.task.*",
+                    "dc3.r.notify.task.*.*",
                     86_400_000,
                     null,
                     null,
@@ -150,7 +148,7 @@ public final class RabbitTopology {
             new SharedQueue(
                     RabbitNames.QUEUE_POINT_COMMAND_RESULT,
                     RabbitNames.EXCHANGE_POINT_COMMAND_RESULT,
-                    "dc3.r.point_command_result.*",
+                    "dc3.r.point_command_result.*.*",
                     60_000,
                     null,
                     null,
@@ -158,7 +156,7 @@ public final class RabbitTopology {
             new SharedQueue(
                     RabbitNames.QUEUE_COMMAND_RESULT,
                     RabbitNames.EXCHANGE_COMMAND_RESULT,
-                    RabbitNames.ROUTING_COMMAND_RESULT_PREFIX + "*",
+                    RabbitNames.ROUTING_COMMAND_RESULT_PREFIX + "*.*",
                     60_000,
                     null,
                     null,
@@ -166,7 +164,7 @@ public final class RabbitTopology {
             new SharedQueue(
                     RabbitNames.QUEUE_EVENT_REPORT,
                     RabbitNames.EXCHANGE_EVENT,
-                    RabbitNames.ROUTING_EVENT_PREFIX + "*",
+                    RabbitNames.ROUTING_EVENT_PREFIX + "*.*",
                     60_000,
                     null,
                     null,
@@ -225,14 +223,11 @@ public final class RabbitTopology {
      * Declare the driver-side metadata broadcast queue (auto-delete, 30 s TTL).
      *
      * @param admin      rabbit admin
-     * @param client     driver client id
+     * @param queueName  full tenant-scoped queue name
      * @param routingKey exact routing key (service name)
      */
-    public static void declareMetadataQueue(RabbitAdmin admin, String client, String routingKey) {
-        Queue queue = QueueBuilder.durable(RabbitNames.QUEUE_DRIVER_METADATA_PREFIX + client)
-                .autoDelete()
-                .ttl(30_000)
-                .build();
+    public static void declareMetadataQueue(RabbitAdmin admin, String queueName, String routingKey) {
+        Queue queue = QueueBuilder.durable(queueName).autoDelete().ttl(30_000).build();
         Binding binding = BindingBuilder.bind(queue)
                 .to(new TopicExchange(RabbitNames.EXCHANGE_METADATA))
                 .with(routingKey);

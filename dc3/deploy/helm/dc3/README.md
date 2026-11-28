@@ -14,6 +14,7 @@ cd dc3/deploy/helm/dc3
 # dependency images (dc3-postgres / dc3-rabbitmq) are not published by the
 # release CI - build and push them first, then point the chart at your registry
 helm upgrade --install dc3 .   --set image.registry=my.registry/dc3   --set image.tag=2026.9   --set-string secrets.DC3_SECURITY_KEY=<random>   --set-string secrets.AUTH_HMAC_SECRET=<random>   --set secrets.POSTGRES_PASSWORD=<strong>   --set secrets.RABBITMQ_PASSWORD=<strong>   --set ingress.host=dc3.example.com
+Set the manager/data/driver/single RabbitMQ passwords as well; the chart creates one non-admin service user per role.
 ```
 
 Production presets (replicas, resources, autoscaling, TLS):

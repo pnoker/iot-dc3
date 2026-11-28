@@ -17,6 +17,7 @@
 dc3:
   driver:
     tenant: default
+    tenant-id: 1
     name: IEC 61850 Driver
     code: Iec61850Driver
     type: DRIVER_CLIENT

@@ -56,6 +56,46 @@ spec:
                 secretKeyRef:
                   name: {{ include "dc3.secretName" . }}
                   key: RABBITMQ_PASSWORD
+            - name: RABBITMQ_MANAGER_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dc3.secretName" . }}
+                  key: RABBITMQ_MANAGER_USERNAME
+            - name: RABBITMQ_MANAGER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dc3.secretName" . }}
+                  key: RABBITMQ_MANAGER_PASSWORD
+            - name: RABBITMQ_DATA_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dc3.secretName" . }}
+                  key: RABBITMQ_DATA_USERNAME
+            - name: RABBITMQ_DATA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dc3.secretName" . }}
+                  key: RABBITMQ_DATA_PASSWORD
+            - name: RABBITMQ_DRIVER_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dc3.secretName" . }}
+                  key: RABBITMQ_DRIVER_USERNAME
+            - name: RABBITMQ_DRIVER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dc3.secretName" . }}
+                  key: RABBITMQ_DRIVER_PASSWORD
+            - name: RABBITMQ_SINGLE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dc3.secretName" . }}
+                  key: RABBITMQ_SINGLE_USERNAME
+            - name: RABBITMQ_SINGLE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dc3.secretName" . }}
+                  key: RABBITMQ_SINGLE_PASSWORD
           ports:
             - name: amqp
               containerPort: 5672

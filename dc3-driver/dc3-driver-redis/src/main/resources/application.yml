@@ -17,6 +17,7 @@
 dc3:
   driver:
     tenant: default
+    tenant-id: 1
     name: Redis Driver
     code: RedisDriver
     type: DRIVER_CLIENT

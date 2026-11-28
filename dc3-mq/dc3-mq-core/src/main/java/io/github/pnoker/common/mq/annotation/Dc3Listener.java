@@ -39,6 +39,8 @@ import java.lang.annotation.Target;
  * <p>
  * Batch size, prefetch and the retry policy bind from configuration
  * ({@code dc3.data.point.batch.*}), not annotation literals.
+ * The {@code tenantId} property is resolved from the environment and feeds the
+ * broker-side queue/routing-key isolation.
  *
  * @author pnoker
  * @since 2026.8.19
@@ -83,4 +85,9 @@ public @interface Dc3Listener {
      * @return whether rejects route to the topic's dead-letter
      */
     boolean deadLetter() default true;
+
+    /**
+     * @return tenant scope used by broker-side queue and routing-key isolation
+     */
+    String tenantId() default "${dc3.mq.tenant-id:1}";
 }

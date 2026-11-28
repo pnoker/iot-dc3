@@ -18,6 +18,7 @@
 dc3:
   driver:
     tenant: default
+    tenant-id: 1
     name: CoAP Driver
     code: CoapDriver
     type: DRIVER_CLIENT

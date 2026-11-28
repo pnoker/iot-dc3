@@ -48,7 +48,7 @@ public class DeviceStateReceiver {
      * @param message   the raw message carrying the delivery tag
      * @param ack       acknowledgment handle for the message
      */
-    @Dc3Listener(topic = MqTopic.STATE, keyPattern = "device.*")
+    @Dc3Listener(topic = MqTopic.STATE, keyPattern = "device.*.*")
     public Mono<Void> deviceStateReceive(MqReceived<DeviceStateDTO> message, Acknowledgment ack) {
         DeviceStateDTO entityDTO = message.payload();
         log.debug(

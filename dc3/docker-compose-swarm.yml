@@ -153,6 +153,14 @@ services:
       - RABBITMQ_DEFAULT_USER=${RABBITMQ_USERNAME:-dc3}
       - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD must be set to a deployment-specific value}
       - RABBITMQ_MQTT_EXCHANGE=${RABBITMQ_MQTT_EXCHANGE:-dc3.e.mqtt}
+      - RABBITMQ_MANAGER_USERNAME=${RABBITMQ_MANAGER_USERNAME:-dc3-manager}
+      - RABBITMQ_MANAGER_PASSWORD=${RABBITMQ_MANAGER_PASSWORD:?RABBITMQ_MANAGER_PASSWORD must be set to a deployment-specific value}
+      - RABBITMQ_DATA_USERNAME=${RABBITMQ_DATA_USERNAME:-dc3-data}
+      - RABBITMQ_DATA_PASSWORD=${RABBITMQ_DATA_PASSWORD:?RABBITMQ_DATA_PASSWORD must be set to a deployment-specific value}
+      - RABBITMQ_DRIVER_USERNAME=${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      - RABBITMQ_DRIVER_PASSWORD=${RABBITMQ_DRIVER_PASSWORD:?RABBITMQ_DRIVER_PASSWORD must be set to a deployment-specific value}
+      - RABBITMQ_SINGLE_USERNAME=${RABBITMQ_SINGLE_USERNAME:-dc3-single}
+      - RABBITMQ_SINGLE_PASSWORD=${RABBITMQ_SINGLE_PASSWORD:?RABBITMQ_SINGLE_PASSWORD must be set to a deployment-specific value}
     healthcheck:
       test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
       interval: 10s
@@ -315,6 +323,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-center-manager:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *center-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_MANAGER_USERNAME:-dc3-manager}
+      RABBITMQ_PASSWORD: ${RABBITMQ_MANAGER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-center/dc3-center-manager/dc3/logs
     healthcheck:
@@ -352,6 +362,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-center-data:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *center-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DATA_USERNAME:-dc3-data}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DATA_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-center/dc3-center-data/dc3/logs
     healthcheck:
@@ -446,6 +458,8 @@ services:
         mode: host
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-listening-virtual/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-listening-virtual/dc3/data
@@ -478,6 +492,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-modbus-tcp:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-modbus-tcp/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-modbus-tcp/dc3/data
@@ -510,6 +526,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-modbus-rtu:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-modbus-rtu/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-modbus-rtu/dc3/data
@@ -542,6 +560,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-mqtt:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-mqtt/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-mqtt/dc3/data
@@ -574,6 +594,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-opc-da:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-opc-da/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-opc-da/dc3/data
@@ -606,6 +628,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-opc-ua:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-opc-ua/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-opc-ua/dc3/data
@@ -638,6 +662,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-plcs7:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-plcs7/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-plcs7/dc3/data
@@ -670,6 +696,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-virtual:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-virtual/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-virtual/dc3/data
@@ -702,6 +730,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-bacnet-ip:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-bacnet-ip/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-bacnet-ip/dc3/data
@@ -734,6 +764,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-fins:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-fins/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-fins/dc3/data
@@ -766,6 +798,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-melsec:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-melsec/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-melsec/dc3/data
@@ -798,6 +832,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-ethernet-ip:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-ethernet-ip/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-ethernet-ip/dc3/data
@@ -830,6 +866,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-iec104:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-iec104/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-iec104/dc3/data
@@ -862,6 +900,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-sl651:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-sl651/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-sl651/dc3/data
@@ -894,6 +934,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-snmp:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-snmp/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-snmp/dc3/data
@@ -926,6 +968,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-dlms:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-dlms/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-dlms/dc3/data
@@ -958,6 +1002,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-coap:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-coap/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-coap/dc3/data
@@ -990,6 +1036,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-lwm2m:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-lwm2m/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-lwm2m/dc3/data
@@ -1022,6 +1070,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-http:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-http/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-http/dc3/data
@@ -1054,6 +1104,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-serial:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-serial/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-serial/dc3/data
@@ -1086,6 +1138,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-tcp-udp:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-tcp-udp/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-tcp-udp/dc3/data
@@ -1118,6 +1172,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-mysql:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-mysql/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-mysql/dc3/data
@@ -1150,6 +1206,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-postgresql:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-postgresql/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-postgresql/dc3/data
@@ -1182,6 +1240,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-oracle:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-oracle/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-oracle/dc3/data
@@ -1214,6 +1274,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-sqlserver:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-sqlserver/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-sqlserver/dc3/data
@@ -1246,6 +1308,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-ble:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-ble/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-ble/dc3/data
@@ -1278,6 +1342,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-can:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-can/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-can/dc3/data
@@ -1310,6 +1376,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-dlt645:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-dlt645/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-dlt645/dc3/data
@@ -1342,6 +1410,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-dnp3:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-dnp3/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-dnp3/dc3/data
@@ -1374,6 +1444,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-iec61850:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-iec61850/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-iec61850/dc3/data
@@ -1406,6 +1478,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-kafka:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-kafka/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-kafka/dc3/data
@@ -1438,6 +1512,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-knx:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-knx/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-knx/dc3/data
@@ -1470,6 +1546,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-lorawan:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-lorawan/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-lorawan/dc3/data
@@ -1502,6 +1580,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-mbus:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-mbus/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-mbus/dc3/data
@@ -1534,6 +1614,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-redis:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-redis/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-redis/dc3/data
@@ -1566,6 +1648,8 @@ services:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-driver-zigbee:${DC3_IMAGE_TAG:-2026.9}
     environment:
       <<: *app-runtime-env
+      RABBITMQ_USERNAME: ${RABBITMQ_DRIVER_USERNAME:-dc3-driver}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DRIVER_PASSWORD:-dc3dc3dc3}
     volumes:
       - logs:/dc3-driver/dc3-driver-zigbee/dc3/logs
       - driver_data:/dc3-driver/dc3-driver-zigbee/dc3/data

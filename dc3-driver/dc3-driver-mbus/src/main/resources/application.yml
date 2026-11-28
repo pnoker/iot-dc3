@@ -17,6 +17,7 @@
 dc3:
   driver:
     tenant: default
+    tenant-id: 1
     name: M-Bus Meter-Bus Driver
     code: MbusDriver
     type: DRIVER_CLIENT

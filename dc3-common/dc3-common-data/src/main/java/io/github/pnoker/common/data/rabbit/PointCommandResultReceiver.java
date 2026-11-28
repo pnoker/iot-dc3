@@ -52,10 +52,13 @@ public class PointCommandResultReceiver {
     @Dc3Listener(topic = MqTopic.POINT_COMMAND_RESULT)
     public Mono<Void> onResult(MqReceived<PointCommandResultDTO> message, Acknowledgment ack) {
         PointCommandResultDTO resultDTO = message.payload();
+        Long headerTenantId = tenantId(message);
         if (Objects.isNull(resultDTO)
                 || Objects.isNull(resultDTO.commandId())
                 || resultDTO.commandId().isBlank()
                 || resultDTO.tenantId() == null
+                || headerTenantId == null
+                || !resultDTO.tenantId().equals(headerTenantId)
                 || resultDTO.status() == null) {
             ack.reject(false);
             return Mono.empty();
@@ -77,5 +80,14 @@ public class PointCommandResultReceiver {
                 .doOnError(error ->
                         log.error("Point command result processing failed, commandId={}", resultDTO.commandId(), error))
                 .then();
+    }
+
+    private Long tenantId(MqReceived<?> message) {
+        try {
+            String value = message.headers().get(io.github.pnoker.common.mq.MqHeaders.TENANT_ID);
+            return value == null ? null : Long.valueOf(value);
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 }

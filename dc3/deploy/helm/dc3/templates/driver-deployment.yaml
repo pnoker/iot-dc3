@@ -52,6 +52,16 @@ spec:
               value: ""
             - name: AUTH_HMAC_SECRET
               value: ""
+            - name: RABBITMQ_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dc3.secretName" $ }}
+                  key: RABBITMQ_DRIVER_USERNAME
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dc3.secretName" $ }}
+                  key: RABBITMQ_DRIVER_PASSWORD
   {{- if eq $name "listening-virtual" }}
 ports:
   - name: tcp

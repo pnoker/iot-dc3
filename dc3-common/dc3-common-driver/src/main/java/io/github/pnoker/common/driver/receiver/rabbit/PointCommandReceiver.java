@@ -97,7 +97,8 @@ public class PointCommandReceiver {
     @Dc3Listener(
             topic = MqTopic.POINT_COMMAND,
             group = "${dc3.driver.client}",
-            keyPattern = "${dc3.driver.service}.${dc3.driver.node}")
+            keyPattern = "${dc3.driver.tenantId}.${dc3.driver.service}.${dc3.driver.node}",
+            tenantId = "${dc3.driver.tenantId}")
     public Mono<Void> pointCommandReceive(MqReceived<PointCommandDTO> message, Acknowledgment ack) {
         PointCommandDTO entityDTO = message.payload();
         return Mono.defer(() -> {

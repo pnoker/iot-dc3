@@ -18,6 +18,7 @@
 dc3:
   driver:
     tenant: default
+    tenant-id: 1
     name: MySQL Driver
     code: MysqlDriver
     type: DRIVER_CLIENT

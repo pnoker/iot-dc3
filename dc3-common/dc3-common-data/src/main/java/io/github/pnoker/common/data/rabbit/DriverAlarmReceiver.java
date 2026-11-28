@@ -47,7 +47,7 @@ public class DriverAlarmReceiver {
      * @param message   the raw message carrying the delivery tag
      * @param ack       acknowledgment handle for the message
      */
-    @Dc3Listener(topic = MqTopic.ALARM, keyPattern = "driver.*")
+    @Dc3Listener(topic = MqTopic.ALARM, keyPattern = "driver.*.*")
     public Mono<Void> driverAlarmReceive(MqReceived<DriverAlarmDTO> message, Acknowledgment ack) {
         DriverAlarmDTO entityDTO = message.payload();
         log.debug(
