@@ -50,6 +50,7 @@ public class DriverPointServer extends PointApiGrpc.PointApiImplBase {
     private final ReactivePointService reactivePointService;
     private final ReactiveDriverService reactiveDriverService;
     private final ReactiveDeviceService reactiveDeviceService;
+    private final DriverGrpcTenantGuard tenantGuard;
 
     /** Create the driver-side point gRPC server. */
     @Autowired
@@ -57,11 +58,13 @@ public class DriverPointServer extends PointApiGrpc.PointApiImplBase {
             GrpcPointBuilder grpcPointBuilder,
             ReactivePointService reactivePointService,
             ReactiveDriverService reactiveDriverService,
-            ReactiveDeviceService reactiveDeviceService) {
+            ReactiveDeviceService reactiveDeviceService,
+            DriverGrpcTenantGuard tenantGuard) {
         this.grpcPointBuilder = grpcPointBuilder;
         this.reactivePointService = reactivePointService;
         this.reactiveDriverService = reactiveDriverService;
         this.reactiveDeviceService = reactiveDeviceService;
+        this.tenantGuard = tenantGuard;
     }
 
     @Override
@@ -103,20 +106,23 @@ public class DriverPointServer extends PointApiGrpc.PointApiImplBase {
                             NotFoundException.class,
                             ignored -> Mono.error(new NotFoundException("driver does not exist")));
         });
-        ReactiveGrpcServerSupport.subscribe(response, responseObserver);
+        ReactiveGrpcServerSupport.subscribe(
+                tenantGuard.requireTenantId(request.getTenantId()).then(response), responseObserver);
     }
 
     @Override
     public void getById(GrpcPointQuery request, StreamObserver<GrpcPointDTO> responseObserver) {
-        Mono<GrpcPointDTO> response = reactiveDriverService
-                .getById(request.getTenantId(), request.getDriverId())
-                .flatMap(driver -> reactivePointService
-                        .getById(request.getTenantId(), request.getPointId())
-                        .filter(point -> Objects.equals(point.getTenantId(), driver.getTenantId()))
-                        .flatMap(point -> driverHasPoint(driver, point)
-                                .filter(Boolean.TRUE::equals)
-                                .map(ignored -> grpcPointBuilder.buildGrpcDTOByBO(point))))
-                .switchIfEmpty(Mono.error(new NotFoundException("point does not exist")));
+        Mono<GrpcPointDTO> response = Mono.defer(() -> tenantGuard
+                .requireTenantId(request.getTenantId())
+                .then(Mono.defer(() -> reactiveDriverService
+                        .getById(request.getTenantId(), request.getDriverId())
+                        .flatMap(driver -> reactivePointService
+                                .getById(request.getTenantId(), request.getPointId())
+                                .filter(point -> Objects.equals(point.getTenantId(), driver.getTenantId()))
+                                .flatMap(point -> driverHasPoint(driver, point)
+                                        .filter(Boolean.TRUE::equals)
+                                        .map(ignored -> grpcPointBuilder.buildGrpcDTOByBO(point))))
+                        .switchIfEmpty(Mono.error(new NotFoundException("point does not exist"))))));
         ReactiveGrpcServerSupport.subscribe(response, responseObserver);
     }
 

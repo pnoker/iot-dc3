@@ -43,6 +43,11 @@ spec:
                 name: dc3-config
             - secretRef:
                 name: dc3-secrets
+          env:
+            - name: DC3_SECURITY_KEY
+              value: ""
+            - name: AUTH_HMAC_SECRET
+              value: ""
           resources:
             requests:
               cpu: 50m

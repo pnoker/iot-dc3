@@ -24,7 +24,7 @@ x-logging: &default-logging
 x-app-runtime-env: &app-runtime-env
   NODE_ENV: test
   APM_AGENT_ENABLE: ${APM_AGENT_ENABLE:-false}
-  DC3_SECURITY_KEY: ${DC3_SECURITY_KEY:-dc3.security.key.2026.io.github.pnoker}  # dev-only default; never reuse in pre/pro
+  DC3_DRIVER_CREDENTIAL: ${DC3_DRIVER_CREDENTIAL:-}
   # Internal async-plane broker selection; rabbitmq is the default
   DC3_MQ_TYPE: "${DC3_MQ_TYPE:-rabbitmq}"
   # Relational dialect selection; postgres is the default
@@ -33,7 +33,6 @@ x-app-runtime-env: &app-runtime-env
   DC3_MQ_PULSAR_URL: "${DC3_MQ_PULSAR_URL:-pulsar://pulsar:6650}"
   DC3_MQ_MQTT_HOST: "${DC3_MQ_MQTT_HOST:-dc3-rabbitmq}"
   DC3_MQ_MQTT_PORT: "${DC3_MQ_MQTT_PORT:-1883}"
-  AUTH_HMAC_SECRET: ${AUTH_HMAC_SECRET:-io.github.pnoker.dc3}  # dev-only default; never reuse in pre/pro
   POSTGRES_HOST: dc3-postgres
   POSTGRES_PORT: "5432"
   POSTGRES_USERNAME: ${POSTGRES_USERNAME:-dc3}
@@ -68,6 +67,11 @@ x-app-runtime-env: &app-runtime-env
   DC3_DRIVER_LEASE_RENEW_CRON: "${DC3_DRIVER_LEASE_RENEW_CRON:-0/10 * * * * ?}"
   DC3_DRIVER_LEASE_QUEUE_EXPIRES_MILLIS: "${DC3_DRIVER_LEASE_QUEUE_EXPIRES_MILLIS:-300000}"
 
+x-center-runtime-env: &center-runtime-env
+  <<: *app-runtime-env
+  DC3_SECURITY_KEY: ${DC3_SECURITY_KEY:-dc3.security.key.2026.io.github.pnoker}  # dev-only default; never reuse in pre/pro
+  AUTH_HMAC_SECRET: ${AUTH_HMAC_SECRET:-io.github.pnoker.dc3}  # dev-only default; never reuse in pre/pro
+
 services:
   gateway:
     build:
@@ -88,7 +92,7 @@ services:
     ports:
       - "${DC3_BIND_HOST:-127.0.0.1}:${DC3_GATEWAY_PORT:-8000}:8000"
     environment:
-      <<: *app-runtime-env
+      <<: *center-runtime-env
       # RS256 ticket verification on API routes (token-unification-mcp-first-cli.md)
       DC3_GATEWAY_OAUTH_ENABLED: ${DC3_GATEWAY_OAUTH_ENABLED:-false}
       DC3_GATEWAY_OAUTH_JWKS_URL: ${DC3_GATEWAY_OAUTH_JWKS_URL:-http://dc3-center-auth:8300/auth/oauth2/jwks}
@@ -119,7 +123,7 @@ services:
       - "${DC3_BIND_HOST:-127.0.0.1}:${DC3_AUTH_PORT:-8300}:8300"
       - "${DC3_BIND_HOST:-127.0.0.1}:${DC3_AUTH_GRPC_PORT:-9300}:9300"
     environment:
-      <<: *app-runtime-env
+      <<: *center-runtime-env
     container_name: dc3-center-auth
     hostname: dc3-center-auth
     volumes:
@@ -150,7 +154,7 @@ services:
       - "${DC3_BIND_HOST:-127.0.0.1}:${DC3_MANAGER_PORT:-8400}:8400"
       - "${DC3_BIND_HOST:-127.0.0.1}:${DC3_MANAGER_GRPC_PORT:-9400}:9400"
     environment:
-      <<: *app-runtime-env
+      <<: *center-runtime-env
     container_name: dc3-center-manager
     hostname: dc3-center-manager
     volumes:
@@ -183,7 +187,7 @@ services:
       - "${DC3_BIND_HOST:-127.0.0.1}:${DC3_DATA_PORT:-8500}:8500"
       - "${DC3_BIND_HOST:-127.0.0.1}:${DC3_DATA_GRPC_PORT:-9500}:9500"
     environment:
-      <<: *app-runtime-env
+      <<: *center-runtime-env
     container_name: dc3-center-data
     hostname: dc3-center-data
     volumes:
@@ -217,7 +221,7 @@ services:
     ports:
       - "${DC3_BIND_HOST:-127.0.0.1}:${DC3_AGENTIC_PORT:-8600}:8600"
     environment:
-      <<: *app-runtime-env
+      <<: *center-runtime-env
       AGENTIC_FALLBACK_OPENAI_BASE_URL: ${AGENTIC_FALLBACK_OPENAI_BASE_URL:-https://api.openai.com}
       AGENTIC_FALLBACK_OPENAI_API_KEY: ${AGENTIC_FALLBACK_OPENAI_API_KEY:-}
       AGENTIC_FALLBACK_OPENAI_MODEL: ${AGENTIC_FALLBACK_OPENAI_MODEL:-gpt-4o}

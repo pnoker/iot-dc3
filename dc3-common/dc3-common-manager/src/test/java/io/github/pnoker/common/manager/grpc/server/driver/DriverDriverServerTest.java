@@ -18,6 +18,11 @@ package io.github.pnoker.common.manager.grpc.server.driver;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.pnoker.api.common.GrpcCommandAttributeDTO;
@@ -29,6 +34,7 @@ import io.github.pnoker.api.common.GrpcPointAttributeDTO;
 import io.github.pnoker.api.common.driver.DriverApiGrpc;
 import io.github.pnoker.api.common.driver.GrpcDriverLeaseDTO;
 import io.github.pnoker.api.common.driver.GrpcDriverLeaseRequest;
+import io.github.pnoker.api.common.driver.GrpcDriverRegisterDTO;
 import io.github.pnoker.api.common.driver.GrpcDriverRegistrationDTO;
 import io.github.pnoker.common.manager.biz.DriverLeaseService;
 import io.github.pnoker.common.manager.biz.ReactiveDriverRegisterService;
@@ -104,12 +110,52 @@ class DriverDriverServerTest {
     @Mock
     private DriverLeaseService driverLeaseService;
 
+    @Mock
+    private DriverGrpcTenantGuard tenantGuard;
+
     private Server server;
     private ManagedChannel channel;
     private DriverApiGrpc.DriverApiBlockingStub stub;
 
+    @Test
+    void registerUsesAuthenticatedTenant() {
+        DriverBO driver = new DriverBO();
+        driver.setTenantId(1L);
+        when(driverRegisterService.register(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(Mono.just(new ReactiveDriverRegisterService.Registration(
+                        driver, List.of(), List.of(), List.of(), List.of())));
+        when(grpcDriverBuilder.buildGrpcDTOByBO(driver)).thenReturn(GrpcDriverDTO.getDefaultInstance());
+
+        GrpcDriverRegistrationDTO response = stub.driverRegister(GrpcDriverRegisterDTO.newBuilder()
+                .setTenant("default")
+                .setClient("client")
+                .setNode("node")
+                .setDriver(GrpcDriverDTO.getDefaultInstance())
+                .build());
+
+        assertThat(response).isNotNull();
+        verify(tenantGuard).requireTenantCode("default");
+    }
+
+    @Test
+    void registerRejectsTenantSelectorTamperingBeforeReconcile() {
+        when(tenantGuard.requireTenantCode("tenant-b"))
+                .thenReturn(Mono.error(io.grpc.Status.PERMISSION_DENIED.asRuntimeException()));
+
+        assertThatThrownBy(() -> stub.driverRegister(GrpcDriverRegisterDTO.newBuilder()
+                        .setTenant("tenant-b")
+                        .setClient("client")
+                        .setNode("node")
+                        .setDriver(GrpcDriverDTO.getDefaultInstance())
+                        .build()))
+                .isInstanceOf(io.grpc.StatusRuntimeException.class);
+        verify(driverRegisterService, never()).register(org.mockito.ArgumentMatchers.any());
+    }
+
     @BeforeEach
     void setUp() throws Exception {
+        lenient().when(tenantGuard.requireTenantCode(anyString())).thenReturn(Mono.empty());
+        lenient().when(tenantGuard.requireTenantId(anyLong())).thenReturn(Mono.empty());
         DriverDriverServer driverServer = new DriverDriverServer(
                 grpcDriverBuilder,
                 grpcDriverAttributeBuilder,
@@ -122,7 +168,8 @@ class DriverDriverServerTest {
                 pointAttributeService,
                 commandAttributeService,
                 eventAttributeService,
-                driverLeaseService);
+                driverLeaseService,
+                tenantGuard);
 
         String name = "dc3-driver-metadata-" + UUID.randomUUID();
         server = InProcessServerBuilder.forName(name)

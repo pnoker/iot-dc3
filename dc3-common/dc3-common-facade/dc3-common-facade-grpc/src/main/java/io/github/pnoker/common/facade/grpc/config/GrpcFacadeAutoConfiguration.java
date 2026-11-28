@@ -17,13 +17,13 @@
 package io.github.pnoker.common.facade.grpc.config;
 
 import io.github.pnoker.common.facade.grpc.CommandGrpcFacade;
+import io.github.pnoker.common.facade.grpc.CommandHistoryGrpcFacade;
 import io.github.pnoker.common.facade.grpc.DeviceGrpcFacade;
 import io.github.pnoker.common.facade.grpc.DriverGrpcFacade;
 import io.github.pnoker.common.facade.grpc.EventGrpcFacade;
-import io.github.pnoker.common.facade.grpc.CommandHistoryGrpcFacade;
 import io.github.pnoker.common.facade.grpc.EventHistoryGrpcFacade;
-import io.github.pnoker.common.facade.grpc.InsightGrpcFacade;
 import io.github.pnoker.common.facade.grpc.GrpcFacadeSupport;
+import io.github.pnoker.common.facade.grpc.InsightGrpcFacade;
 import io.github.pnoker.common.facade.grpc.LocalCredentialGrpcFacade;
 import io.github.pnoker.common.facade.grpc.McpRuntimeGrpcFacade;
 import io.github.pnoker.common.facade.grpc.PermissionGrpcFacade;
@@ -46,6 +46,9 @@ import io.github.pnoker.common.facade.grpc.builder.FacadeGrpcPointValueBuilder;
 import io.github.pnoker.common.facade.grpc.builder.FacadeGrpcProfileBuilder;
 import io.github.pnoker.common.facade.grpc.builder.FacadeGrpcTenantBuilder;
 import io.github.pnoker.common.facade.grpc.builder.FacadeGrpcUserBuilder;
+import io.github.pnoker.common.grpc.AuthGrpcClientInterceptor;
+import io.github.pnoker.common.grpc.AuthGrpcServerInterceptor;
+import io.github.pnoker.common.grpc.DriverCredentialProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -78,6 +81,9 @@ import org.springframework.context.annotation.Import;
                         type = FilterType.ASSIGNABLE_TYPE,
                         classes = {
                             GrpcFacadeSupport.class,
+                            AuthGrpcClientInterceptor.class,
+                            AuthGrpcServerInterceptor.class,
+                            DriverCredentialProvider.class,
                             RequestIdGrpcClientInterceptor.class,
                             RequestIdGrpcServerInterceptor.class,
                         }))

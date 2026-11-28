@@ -43,6 +43,7 @@ secrets:
   # inject real values (see values-production.yaml).
   DC3_SECURITY_KEY: dc3.security.key.2026.io.github.pnoker
   AUTH_HMAC_SECRET: ""
+  DC3_DRIVER_CREDENTIAL: ""
   AGENTIC_FALLBACK_OPENAI_API_KEY: ""
 
 # Set to the name of an externally-managed Secret to skip creating one; the

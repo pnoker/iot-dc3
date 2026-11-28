@@ -71,6 +71,7 @@ public class DriverDeviceServer extends DeviceApiGrpc.DeviceApiImplBase {
     private final ReactiveCommandService commandService;
     private final ReactiveEventAttributeConfigService eventAttributeConfigService;
     private final ReactiveEventService eventService;
+    private final DriverGrpcTenantGuard tenantGuard;
 
     @Override
     public void list(GrpcOffsetDeviceQuery request, StreamObserver<GrpcOffsetPageDeviceDTO> responseObserver) {
@@ -108,19 +109,21 @@ public class DriverDeviceServer extends DeviceApiGrpc.DeviceApiImplBase {
                                     .build()));
         });
         io.github.pnoker.common.manager.grpc.server.manager.ReactiveGrpcServerSupport.subscribe(
-                response, responseObserver);
+                tenantGuard.requireTenantId(request.getTenantId()).then(response), responseObserver);
     }
 
     @Override
     public void getById(GrpcDeviceQuery request, StreamObserver<GrpcDeviceAttachDTO> responseObserver) {
-        Mono<GrpcDeviceAttachDTO> response = driverService
-                .getById(request.getTenantId(), request.getDriverId())
-                .zipWith(deviceService.getById(request.getTenantId(), request.getDeviceId()))
-                .filter(tuple -> java.util.Objects.equals(
-                        tuple.getT2().getDriverId(), tuple.getT1().getId()))
-                .flatMap(tuple -> getDeviceAttachDTO(tuple.getT2()))
-                .switchIfEmpty(
-                        Mono.error(new io.github.pnoker.common.exception.NotFoundException("device does not exist")));
+        Mono<GrpcDeviceAttachDTO> response = Mono.defer(() -> tenantGuard
+                .requireTenantId(request.getTenantId())
+                .then(Mono.defer(() -> driverService
+                        .getById(request.getTenantId(), request.getDriverId())
+                        .zipWith(deviceService.getById(request.getTenantId(), request.getDeviceId()))
+                        .filter(tuple -> java.util.Objects.equals(
+                                tuple.getT2().getDriverId(), tuple.getT1().getId()))
+                        .flatMap(tuple -> getDeviceAttachDTO(tuple.getT2()))
+                        .switchIfEmpty(Mono.error(
+                                new io.github.pnoker.common.exception.NotFoundException("device does not exist"))))));
         io.github.pnoker.common.manager.grpc.server.manager.ReactiveGrpcServerSupport.subscribe(
                 response, responseObserver);
     }

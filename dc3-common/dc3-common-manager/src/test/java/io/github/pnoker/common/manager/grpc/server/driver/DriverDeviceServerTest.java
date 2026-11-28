@@ -70,6 +70,8 @@ class DriverDeviceServerTest {
         ReactiveCommandService commandService = mock(ReactiveCommandService.class);
         ReactiveEventAttributeConfigService eventConfigService = mock(ReactiveEventAttributeConfigService.class);
         ReactiveEventService eventService = mock(ReactiveEventService.class);
+        DriverGrpcTenantGuard tenantGuard = mock(DriverGrpcTenantGuard.class);
+        when(tenantGuard.requireTenantId(1L)).thenReturn(Mono.empty());
         DriverDeviceServer server = new DriverDeviceServer(
                 deviceBuilder,
                 mock(GrpcDriverAttributeConfigBuilder.class),
@@ -84,7 +86,8 @@ class DriverDeviceServerTest {
                 commandConfigService,
                 commandService,
                 eventConfigService,
-                eventService);
+                eventService,
+                tenantGuard);
         DriverBO driver = new DriverBO();
         driver.setId(2L);
         driver.setTenantId(1L);
@@ -134,6 +137,8 @@ class DriverDeviceServerTest {
         ReactiveCommandService commandService = mock(ReactiveCommandService.class);
         ReactiveEventAttributeConfigService eventConfigService = mock(ReactiveEventAttributeConfigService.class);
         ReactiveEventService eventService = mock(ReactiveEventService.class);
+        DriverGrpcTenantGuard tenantGuard = mock(DriverGrpcTenantGuard.class);
+        when(tenantGuard.requireTenantId(1L)).thenReturn(Mono.empty());
         DriverDeviceServer server = new DriverDeviceServer(
                 deviceBuilder,
                 mock(GrpcDriverAttributeConfigBuilder.class),
@@ -148,7 +153,8 @@ class DriverDeviceServerTest {
                 commandConfigService,
                 commandService,
                 eventConfigService,
-                eventService);
+                eventService,
+                tenantGuard);
         DriverBO driver = new DriverBO();
         driver.setId(2L);
         DeviceBO device = new DeviceBO();

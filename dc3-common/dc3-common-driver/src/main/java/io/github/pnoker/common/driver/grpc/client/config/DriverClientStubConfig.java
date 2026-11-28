@@ -20,8 +20,11 @@ import io.github.pnoker.api.common.driver.DeviceApiGrpc;
 import io.github.pnoker.api.common.driver.DriverApiGrpc;
 import io.github.pnoker.api.common.driver.PointApiGrpc;
 import io.github.pnoker.common.constant.service.ManagerConstant;
+import io.github.pnoker.common.grpc.AuthGrpcClientInterceptor;
+import io.github.pnoker.common.grpc.DriverCredentialProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.grpc.client.GrpcChannelFactory;
 
 /**
@@ -32,6 +35,7 @@ import org.springframework.grpc.client.GrpcChannelFactory;
  * @since 2016.10.1
  */
 @Configuration
+@Import({AuthGrpcClientInterceptor.class, DriverCredentialProvider.class})
 public class DriverClientStubConfig {
 
     /** Create the driver SDK's blocking stub for the manager Driver API. */

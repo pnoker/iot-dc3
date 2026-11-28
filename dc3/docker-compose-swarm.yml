@@ -58,8 +58,7 @@ x-logging: &default-logging
 x-app-runtime-env: &app-runtime-env
   NODE_ENV: pro
   APM_AGENT_ENABLE: ${APM_AGENT_ENABLE:-false}
-  DC3_SECURITY_KEY: ${DC3_SECURITY_KEY:?DC3_SECURITY_KEY must be set to a deployment-specific value; the repository default is public}
-  AUTH_HMAC_SECRET: ${AUTH_HMAC_SECRET:?AUTH_HMAC_SECRET must be set to a deployment-specific value; the repository default is public and rejected in pre/pro}
+  DC3_DRIVER_CREDENTIAL: ${DC3_DRIVER_CREDENTIAL:?Generate with dc3/bin/driver_credential.py for the driver tenant}
   POSTGRES_HOST: dc3-postgres
   POSTGRES_PORT: "5432"
   POSTGRES_USERNAME: ${POSTGRES_USERNAME:-dc3}
@@ -98,6 +97,11 @@ x-app-runtime-env: &app-runtime-env
   POINT_RETRY_MAX_INTERVAL_MILLIS: "${POINT_RETRY_MAX_INTERVAL_MILLIS:-10000}"
   POINT_RETRY_MAX_RETRIES: "${POINT_RETRY_MAX_RETRIES:-3}"
   POINT_RETRY_MULTIPLIER: "${POINT_RETRY_MULTIPLIER:-2}"
+
+x-center-runtime-env: &center-runtime-env
+  <<: *app-runtime-env
+  DC3_SECURITY_KEY: ${DC3_SECURITY_KEY:?DC3_SECURITY_KEY must be set to a deployment-specific value; the repository default is public}
+  AUTH_HMAC_SECRET: ${AUTH_HMAC_SECRET:?AUTH_HMAC_SECRET must be set to a deployment-specific value; the repository default is public and rejected in pre/pro}
 
 services:
   postgres:
@@ -233,7 +237,7 @@ services:
   gateway:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-gateway:${DC3_IMAGE_TAG:-2026.9}
     environment:
-      <<: *app-runtime-env
+      <<: *center-runtime-env
       # RS256 ticket verification on API routes (token-unification-mcp-first-cli.md)
       DC3_GATEWAY_OAUTH_ENABLED: ${DC3_GATEWAY_OAUTH_ENABLED:-false}
       DC3_GATEWAY_OAUTH_JWKS_URL: ${DC3_GATEWAY_OAUTH_JWKS_URL:-http://dc3-center-auth:8300/auth/oauth2/jwks}
@@ -273,7 +277,7 @@ services:
   auth:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-center-auth:${DC3_IMAGE_TAG:-2026.9}
     environment:
-      <<: *app-runtime-env
+      <<: *center-runtime-env
     volumes:
       - logs:/dc3-center/dc3-center-auth/dc3/logs
     healthcheck:
@@ -310,7 +314,7 @@ services:
   manager:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-center-manager:${DC3_IMAGE_TAG:-2026.9}
     environment:
-      <<: *app-runtime-env
+      <<: *center-runtime-env
     volumes:
       - logs:/dc3-center/dc3-center-manager/dc3/logs
     healthcheck:
@@ -347,7 +351,7 @@ services:
   data:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-center-data:${DC3_IMAGE_TAG:-2026.9}
     environment:
-      <<: *app-runtime-env
+      <<: *center-runtime-env
     volumes:
       - logs:/dc3-center/dc3-center-data/dc3/logs
     healthcheck:
@@ -384,7 +388,7 @@ services:
   agentic:
     image: ${DC3_IMAGE_REGISTRY:-pnoker}/dc3-center-agentic:${DC3_IMAGE_TAG:-2026.9}
     environment:
-      <<: *app-runtime-env
+      <<: *center-runtime-env
       AGENTIC_FALLBACK_OPENAI_BASE_URL: ${AGENTIC_FALLBACK_OPENAI_BASE_URL:-https://api.openai.com}
       AGENTIC_FALLBACK_OPENAI_API_KEY: ${AGENTIC_FALLBACK_OPENAI_API_KEY:-}
       AGENTIC_FALLBACK_OPENAI_MODEL: ${AGENTIC_FALLBACK_OPENAI_MODEL:-gpt-4o}

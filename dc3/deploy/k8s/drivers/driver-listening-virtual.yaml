@@ -50,6 +50,11 @@ spec:
             - name: udp
               containerPort: 6271
               protocol: UDP
+          env:
+            - name: DC3_SECURITY_KEY
+              value: ""
+            - name: AUTH_HMAC_SECRET
+              value: ""
           resources:
             requests:
               cpu: 50m

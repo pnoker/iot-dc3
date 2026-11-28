@@ -19,6 +19,7 @@ package io.github.pnoker.common.manager.grpc.server.driver;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -54,6 +55,7 @@ class ReactiveDriverPointServerTest {
     private final ReactivePointService pointService = mock(ReactivePointService.class);
     private final ReactiveDriverService driverService = mock(ReactiveDriverService.class);
     private final ReactiveDeviceService deviceService = mock(ReactiveDeviceService.class);
+    private final DriverGrpcTenantGuard tenantGuard = mock(DriverGrpcTenantGuard.class);
     private Server server;
     private ManagedChannel channel;
     private PointApiGrpc.PointApiBlockingStub stub;
@@ -61,9 +63,11 @@ class ReactiveDriverPointServerTest {
     @BeforeEach
     void setUp() throws Exception {
         String name = "dc3-driver-point-" + UUID.randomUUID();
+        when(tenantGuard.requireTenantId(anyLong())).thenReturn(Mono.empty());
         server = InProcessServerBuilder.forName(name)
                 .directExecutor()
-                .addService(new DriverPointServer(pointBuilder, pointService, driverService, deviceService))
+                .addService(
+                        new DriverPointServer(pointBuilder, pointService, driverService, deviceService, tenantGuard))
                 .build()
                 .start();
         channel = InProcessChannelBuilder.forName(name).directExecutor().build();

@@ -170,10 +170,12 @@ Chart: `dc3/deploy/helm/dc3` (README inside). It renders the same topology as th
 `values.yaml` / `values-production.yaml`.
 
 ```bash
+export DC3_DRIVER_CREDENTIAL="$(python3 dc3/bin/driver_credential.py default)"
 helm upgrade --install dc3 dc3/deploy/helm/dc3 -f dc3/deploy/helm/dc3/values-production.yaml \
     --set image.registry=my.registry/dc3 \
     --set-string secrets.DC3_SECURITY_KEY=<random> \
-    --set-string secrets.AUTH_HMAC_SECRET=<random>
+    --set-string secrets.AUTH_HMAC_SECRET=<random> \
+    --set-string secrets.DC3_DRIVER_CREDENTIAL="$DC3_DRIVER_CREDENTIAL"
 helm ls            # or: helm status dc3
 helm upgrade dc3 dc3/deploy/helm/dc3 --reuse-values --set services.gateway.replicas=4
 helm rollback dc3 1
@@ -195,18 +197,21 @@ Apply every item before connecting real devices:
    still boots. Never
    commit
    `secret.env` / `values-production.yaml` with real values.
-2. **TLS** - terminate TLS at the edge (web nginx already ships a hardened TLS config; k8s: ingress + cert-manager;
+2. **Driver identity** - derive `DC3_DRIVER_CREDENTIAL` per tenant with
+   `python3 dc3/bin/driver_credential.py <tenant-code>`. Drivers receive only this tenant-scoped credential, never the
+   platform `DC3_SECURITY_KEY` or the center-to-center `AUTH_HMAC_SECRET`.
+3. **TLS** - terminate TLS at the edge (web nginx already ships a hardened TLS config; k8s: ingress + cert-manager;
    swarm: put a proxy in front of `web`). Enable RabbitMQ TLS (`RABBITMQ_SSL_ENABLED=true`, port 5671) and PostgreSQL
    TLS for cross-node traffic.
-3. **Storage & backups** - schedule `pg_dump`/pgBackRest with off-site copies; test restore. TimescaleDB chunks grow
+4. **Storage & backups** - schedule `pg_dump`/pgBackRest with off-site copies; test restore. TimescaleDB chunks grow
    continuously - plan capacity (FAQ sizing: 8 cores / 16 GB / 100 GB SSD minimum for the full stack).
-4. **High availability** - postgres: primary/standby (or managed service) + RabbitMQ cluster; stateful volumes on
+5. **High availability** - postgres: primary/standby (or managed service) + RabbitMQ cluster; stateful volumes on
    replicated storage for swarm/k8s multi-node.
-5. **Observability** - add the optional stack (`docker-compose-optional.yml` in Compose; deploy Prometheus/Grafana + ELK
+6. **Observability** - add the optional stack (`docker-compose-optional.yml` in Compose; deploy Prometheus/Grafana + ELK
    on k8s/swarm) and alert on readiness/liveness.
-6. **Network** - restrict egress with firewall/NetworkPolicies (centers need the LLM endpoint; everything else is
+7. **Network** - restrict egress with firewall/NetworkPolicies (centers need the LLM endpoint; everything else is
    internal), keep backend ports off the host, enable Pod Security Admission `baseline` on k8s.
-7. **API surface** - Swagger/OpenAPI is disabled on the `pro` profile. Release images are built with `PROFILE=pro`, and
+8. **API surface** - Swagger/OpenAPI is disabled on the `pro` profile. Release images are built with `PROFILE=pro`, and
    at runtime every deployment config selects the profile via
    `NODE_ENV` (`test` by default; set `NODE_ENV=pro` for the hardened profile - OpenAPI/Swagger UI off, weak secrets
    rejected). Verify no debug endpoints are reachable.

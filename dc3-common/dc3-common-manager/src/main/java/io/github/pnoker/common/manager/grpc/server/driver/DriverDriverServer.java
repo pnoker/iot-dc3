@@ -68,6 +68,7 @@ public class DriverDriverServer extends DriverApiGrpc.DriverApiImplBase {
     private final ReactiveCommandAttributeService reactiveCommandAttributeService;
     private final ReactiveEventAttributeService reactiveEventAttributeService;
     private final DriverLeaseService driverLeaseService;
+    private final DriverGrpcTenantGuard tenantGuard;
 
     /** Create the driver registration gRPC server. */
     @Autowired
@@ -83,7 +84,8 @@ public class DriverDriverServer extends DriverApiGrpc.DriverApiImplBase {
             ReactivePointAttributeService reactivePointAttributeService,
             ReactiveCommandAttributeService reactiveCommandAttributeService,
             ReactiveEventAttributeService reactiveEventAttributeService,
-            DriverLeaseService driverLeaseService) {
+            DriverLeaseService driverLeaseService,
+            DriverGrpcTenantGuard tenantGuard) {
         this.grpcDriverBuilder = grpcDriverBuilder;
         this.grpcDriverAttributeBuilder = grpcDriverAttributeBuilder;
         this.grpcPointAttributeBuilder = grpcPointAttributeBuilder;
@@ -96,38 +98,46 @@ public class DriverDriverServer extends DriverApiGrpc.DriverApiImplBase {
         this.reactiveCommandAttributeService = reactiveCommandAttributeService;
         this.reactiveEventAttributeService = reactiveEventAttributeService;
         this.driverLeaseService = driverLeaseService;
+        this.tenantGuard = tenantGuard;
     }
 
     @Override
     public void driverRegister(GrpcDriverRegisterDTO request, StreamObserver<GrpcDriverRegistrationDTO> observer) {
-        ReactiveGrpcServerSupport.subscribe(
-                reactiveRegisterService.register(request).map(this::registrationResponse), observer);
+        Mono<GrpcDriverRegistrationDTO> response = Mono.defer(() -> tenantGuard
+                .requireTenantCode(request.getTenant())
+                .then(Mono.defer(() -> reactiveRegisterService.register(request).map(this::registrationResponse))));
+        ReactiveGrpcServerSupport.subscribe(response, observer);
     }
 
     @Override
     public void renewLease(GrpcDriverLeaseRequest request, StreamObserver<GrpcDriverLeaseDTO> observer) {
-        Flux<GrpcDriverLeaseDTO> response = driverLeaseService
-                .renew(
-                        request.getTenantId(),
-                        request.getDriverId(),
-                        request.getNode(),
-                        request.getClient(),
-                        request.getHost(),
-                        request.getLeaseSeconds(),
-                        request.getAssignmentVersion())
-                .flatMapMany(grant -> grant.assignmentsChanged()
-                        ? streamAssignmentSnapshot(request, grant)
-                        : Flux.just(leaseResponse(grant, List.of(), true)));
+        Flux<GrpcDriverLeaseDTO> response = Flux.defer(() -> tenantGuard
+                .requireTenantId(request.getTenantId())
+                .thenMany(Flux.defer(() -> driverLeaseService
+                        .renew(
+                                request.getTenantId(),
+                                request.getDriverId(),
+                                request.getNode(),
+                                request.getClient(),
+                                request.getHost(),
+                                request.getLeaseSeconds(),
+                                request.getAssignmentVersion())
+                        .flatMapMany(grant -> grant.assignmentsChanged()
+                                ? streamAssignmentSnapshot(request, grant)
+                                : Flux.just(leaseResponse(grant, List.of(), true))))));
         ReactiveGrpcServerSupport.subscribe(response, observer);
     }
 
     @Override
     public void getById(GrpcDriverQuery request, StreamObserver<GrpcDriverRegistrationDTO> observer) {
-        Mono<GrpcDriverRegistrationDTO> response = reactiveDriverService
-                .getById(request.getTenantId(), request.getDriverId())
-                .flatMap(this::metadataResponse)
-                .switchIfEmpty(Mono.error(new NotFoundException("Driver")));
-        ReactiveGrpcServerSupport.subscribe(response, observer);
+        ReactiveGrpcServerSupport.subscribe(
+                Mono.defer(() -> tenantGuard
+                        .requireTenantId(request.getTenantId())
+                        .then(Mono.defer(() -> reactiveDriverService
+                                .getById(request.getTenantId(), request.getDriverId())
+                                .flatMap(this::metadataResponse)
+                                .switchIfEmpty(Mono.error(new NotFoundException("Driver")))))),
+                observer);
     }
 
     private GrpcDriverRegistrationDTO registrationResponse(ReactiveDriverRegisterService.Registration registration) {

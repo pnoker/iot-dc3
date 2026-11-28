@@ -55,6 +55,10 @@ MISSING_KEY_ALLOWLIST: dict[str, str] = {
         "secret, intentionally absent from .env.example (.env.example header documents it); "
         "production stacks use the :? required form and reject the public repository default"
     ),
+    "DC3_DRIVER_CREDENTIAL": (
+        "tenant-scoped secret derived by dc3/bin/driver_credential.py; intentionally absent from "
+        ".env.example, production stacks require it and local source runs derive it from the dev root"
+    ),
     "DC3_R2DBC_URL": "compose-internal container-network wiring default, identical in every stack",
     "DC3_SCHEMA_FINGERPRINT": "schema-guard constant shipped with the compose stacks, not a local-run knob",
     "DC3_SCHEMA_CONTRACT": "schema-guard constant shipped with the compose stacks, not a local-run knob",
