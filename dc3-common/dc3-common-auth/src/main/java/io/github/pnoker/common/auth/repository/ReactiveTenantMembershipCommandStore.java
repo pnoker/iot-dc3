@@ -22,6 +22,9 @@ import reactor.core.publisher.Mono;
 /** Non-blocking write port for tenant memberships. */
 public interface ReactiveTenantMembershipCommandStore {
 
+    /** Return whether the principal already has an active tenant membership. */
+    Mono<Boolean> hasActiveMembership(Long principalId);
+
     /** Insert one tenant membership command and emit the stored row. */
     Mono<TenantMembershipDO> insert(TenantMembershipDO membership);
 

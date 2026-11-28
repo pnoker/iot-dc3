@@ -22,6 +22,7 @@ import io.github.pnoker.common.auth.entity.model.TenantDO;
 import io.github.pnoker.common.auth.repository.ReactiveTenantStore;
 import io.github.pnoker.common.auth.repository.TenantFilter;
 import io.github.pnoker.common.auth.service.ReactiveTenantService;
+import io.github.pnoker.common.constant.service.AuthConstant;
 import io.github.pnoker.common.exception.DuplicateException;
 import io.github.pnoker.common.exception.NotFoundException;
 import io.github.pnoker.common.exception.RequestException;
@@ -70,6 +71,9 @@ public class ReactiveTenantServiceImpl implements ReactiveTenantService {
     public Mono<TenantBO> add(TenantBO tenant) {
         return Mono.defer(() -> {
             validate(tenant, false);
+            if (AuthConstant.SYSTEM_TENANT_CODE.equals(tenant.getTenantCode())) {
+                throw new RequestException("System tenant code is reserved");
+            }
             if (tenant.getTenantCode() == null || tenant.getTenantCode().isBlank()) {
                 tenant.setTenantCode(CodeUtil.getCode());
             }
@@ -89,6 +93,11 @@ public class ReactiveTenantServiceImpl implements ReactiveTenantService {
     public Mono<TenantBO> update(TenantBO tenant) {
         return Mono.defer(() -> {
             validate(tenant, true);
+            boolean systemTenant = AuthConstant.SYSTEM_TENANT_ID.equals(tenant.getId());
+            boolean systemCode = AuthConstant.SYSTEM_TENANT_CODE.equals(tenant.getTenantCode());
+            if (systemTenant != systemCode) {
+                throw new RequestException("System tenant identity and code cannot be reassigned");
+            }
             return tenantStore
                     .getById(tenant.getId())
                     .switchIfEmpty(Mono.error(new NotFoundException("Tenant")))
@@ -108,6 +117,9 @@ public class ReactiveTenantServiceImpl implements ReactiveTenantService {
 
     @Override
     public Mono<Boolean> delete(Long id, Long operatorId, String operatorName) {
+        if (AuthConstant.SYSTEM_TENANT_ID.equals(id)) {
+            return Mono.error(new RequestException("System tenant cannot be deleted"));
+        }
         return getById(id)
                 .then(tenantStore
                         .delete(id, operatorId, operatorName)

@@ -49,7 +49,7 @@ public class HmacAuthConfig {
 
     /**
      * Build the HMAC signer bean, resolving the secret from properties or the
-     * environment variable and validating it in protected environments.
+     * environment variable and validating it outside explicit local environments.
      *
      * @param properties  HMAC auth properties
      * @param environment Spring environment
@@ -65,14 +65,14 @@ public class HmacAuthConfig {
     }
 
     /**
-     * Validate the HMAC secret in protected (pre/pro) environments: it must be set and
-     * must not be the weak development default. No-op in other environments.
+     * Validate the HMAC secret outside explicit local dev/test environments: it must be
+     * set and must not be the weak development default.
      *
      * @param secret      the resolved secret
      * @param environment Spring environment
      */
     private void validateSecret(String secret, Environment environment) {
-        if (!isProtectedEnvironment(environment)) {
+        if (isExplicitLocalEnvironment(environment)) {
             return;
         }
         if (StringUtils.isBlank(secret)) {
@@ -87,13 +87,12 @@ public class HmacAuthConfig {
     }
 
     /**
-     * Return whether the runtime is a protected environment (pre or pro), determined
-     * from the active Spring profiles and the {@code spring.env} property.
+     * Return whether the runtime explicitly opted into local dev/test behavior.
      *
      * @param environment Spring environment
      * @return true if running under the pre or pro profile
      */
-    private boolean isProtectedEnvironment(Environment environment) {
+    private boolean isExplicitLocalEnvironment(Environment environment) {
         Set<String> names = Arrays.stream(environment.getActiveProfiles())
                 .filter(Objects::nonNull)
                 .map(String::trim)
@@ -103,6 +102,6 @@ public class HmacAuthConfig {
         if (StringUtils.isNotBlank(springEnv)) {
             names.add(springEnv.trim());
         }
-        return names.contains(EnvironmentConstant.ENV_PRE) || names.contains(EnvironmentConstant.ENV_PRO);
+        return names.contains(EnvironmentConstant.ENV_DEV) || names.contains(EnvironmentConstant.ENV_TEST);
     }
 }

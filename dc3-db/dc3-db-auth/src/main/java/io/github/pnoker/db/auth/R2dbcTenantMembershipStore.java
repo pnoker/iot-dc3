@@ -55,6 +55,19 @@ public class R2dbcTenantMembershipStore implements ReactiveTenantMembershipStore
     private final R2dbcDialect dialect;
 
     @Override
+    public Mono<Boolean> hasActiveMembership(Long principalId) {
+        if (!valid(principalId)) return Mono.just(false);
+        return databaseClient
+                .sql(
+                        "SELECT 1 FROM " + TABLE
+                                + " m WHERE m.principal_id=:principal_id AND m.membership_status='ACTIVE' AND m.deleted=0 LIMIT 1")
+                .bind("principal_id", principalId)
+                .map((row, metadata) -> Boolean.TRUE)
+                .one()
+                .defaultIfEmpty(false);
+    }
+
+    @Override
     public Mono<TenantMembershipDO> getById(Long tenantId, Long id) {
         if (!valid(tenantId, id)) return Mono.empty();
         return databaseClient

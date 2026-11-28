@@ -36,7 +36,7 @@ class MetadataEventPublisherTest {
     @Test
     void publishEventForwardsToSpringContext() {
         MetadataEventPublisher publisher = new MetadataEventPublisher(applicationEventPublisher);
-        MetadataEvent event = new MetadataEvent(this, 10L, MetadataTypeEnum.DEVICE, MetadataOperateTypeEnum.UPDATE);
+        MetadataEvent event = new MetadataEvent(this, 1L, 10L, MetadataTypeEnum.DEVICE, MetadataOperateTypeEnum.UPDATE);
         publisher.publishEvent(event);
         verify(applicationEventPublisher).publishEvent(event);
     }

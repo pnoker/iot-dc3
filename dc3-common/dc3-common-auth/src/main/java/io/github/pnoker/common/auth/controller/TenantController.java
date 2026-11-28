@@ -96,7 +96,7 @@ public class TenantController implements BaseController {
     public Mono<ResponseEntity<TenantVO>> add(@Validated(Add.class) @RequestBody TenantVO entityVO) {
         return getPrincipalHeader()
                 .flatMap(header -> tenantService.getById(header.getTenantId()).flatMap(userTenant -> {
-                    if (!"default".equals(userTenant.getTenantCode())) {
+                    if (!AuthConstant.SYSTEM_TENANT_ID.equals(header.getTenantId())) {
                         return Mono.error(new ServiceException("Only system administrators can create tenants"));
                     }
                     TenantBO entityBO = tenantBuilder.buildBOByVO(entityVO);
@@ -141,7 +141,7 @@ public class TenantController implements BaseController {
                     Long id) {
         return getTenantId()
                 .flatMap(tenantId -> tenantService.getById(tenantId).flatMap(userTenant -> {
-                    boolean isSystemAdmin = "default".equals(userTenant.getTenantCode());
+                    boolean isSystemAdmin = AuthConstant.SYSTEM_TENANT_ID.equals(tenantId);
                     if (!isSystemAdmin && !Objects.equals(id, tenantId)) {
                         return Mono.error(new ServiceException("Access denied: cannot delete another tenant."));
                     }
@@ -176,7 +176,7 @@ public class TenantController implements BaseController {
         return getPrincipalHeader()
                 .flatMap(header -> tenantService.getById(header.getTenantId()).flatMap(userTenant -> {
                     Long id = parseId(entityVO.getId());
-                    boolean isSystemAdmin = "default".equals(userTenant.getTenantCode());
+                    boolean isSystemAdmin = AuthConstant.SYSTEM_TENANT_ID.equals(header.getTenantId());
                     if (!isSystemAdmin && !Objects.equals(id, header.getTenantId())) {
                         return Mono.error(new ServiceException("Access denied: cannot update another tenant."));
                     }
@@ -221,7 +221,7 @@ public class TenantController implements BaseController {
                     Long id) {
         return getTenantId()
                 .flatMap(tenantId -> tenantService.getById(tenantId).flatMap(userTenant -> {
-                    boolean isSystemAdmin = "default".equals(userTenant.getTenantCode());
+                    boolean isSystemAdmin = AuthConstant.SYSTEM_TENANT_ID.equals(tenantId);
                     if (!isSystemAdmin && !Objects.equals(id, tenantId)) {
                         return Mono.error(new NotFoundException("Resource does not exist"));
                     }
@@ -267,7 +267,7 @@ public class TenantController implements BaseController {
                                 .getByCode(code)
                                 .switchIfEmpty(Mono.error(new NotFoundException("Tenant")))
                                 .flatMap(select -> {
-                                    boolean isSystemAdmin = "default".equals(userTenant.getTenantCode());
+                                    boolean isSystemAdmin = AuthConstant.SYSTEM_TENANT_ID.equals(tenantId);
                                     if (!isSystemAdmin && !Objects.equals(select.getId(), tenantId)) {
                                         return Mono.error(new NotFoundException("Resource does not exist"));
                                     }
@@ -300,7 +300,7 @@ public class TenantController implements BaseController {
         TenantOffsetRequest query = request == null ? new TenantOffsetRequest() : request;
         return getTenantId()
                 .flatMap(tenantId -> tenantService.getById(tenantId).flatMap(userTenant -> {
-                    boolean isSystemAdmin = "default".equals(userTenant.getTenantCode());
+                    boolean isSystemAdmin = AuthConstant.SYSTEM_TENANT_ID.equals(tenantId);
                     String tenantCode = isSystemAdmin ? query.tenantCode() : userTenant.getTenantCode();
                     TenantFilter filter = new TenantFilter(
                             query.tenantName(),

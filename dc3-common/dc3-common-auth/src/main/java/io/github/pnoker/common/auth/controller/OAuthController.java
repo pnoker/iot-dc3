@@ -21,10 +21,8 @@ import io.github.pnoker.common.auth.biz.ReactiveOAuthMcpRuntimeService;
 import io.github.pnoker.common.auth.entity.builder.OAuthClientBuilder;
 import io.github.pnoker.common.auth.entity.vo.OAuthClientRegistrationRequestVO;
 import io.github.pnoker.common.auth.exception.OAuthProtocolException;
-import io.github.pnoker.common.constant.common.RequestConstant;
+import io.github.pnoker.common.base.BaseController;
 import io.github.pnoker.common.constant.service.McpConstant;
-import io.github.pnoker.common.entity.common.RequestHeader;
-import io.github.pnoker.common.utils.JsonUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.extensions.Extension;
@@ -32,7 +30,6 @@ import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -54,7 +51,7 @@ import reactor.core.publisher.Mono;
  */
 @RestController
 @RequiredArgsConstructor
-public class OAuthController {
+public class OAuthController implements BaseController {
 
     private final ReactiveOAuthMcpRuntimeService oauthMcpRuntimeService;
     private final OAuthClientBuilder oauthClientBuilder;
@@ -113,7 +110,6 @@ public class OAuthController {
      * Register an OAuth client dynamically for MCP access.
      *
      * @param request       client registration payload (grant types, redirect URIs, scopes)
-     * @param principalJson optional serialized principal header that scopes ownership of the new client
      * @return a 201 response carrying the new client id and one-time secret; OAuth protocol errors map to the spec status
      */
     @Operation(
@@ -130,20 +126,15 @@ public class OAuthController {
                                 @ExtensionProperty(name = "openWorld", value = "false"),
                                 @ExtensionProperty(name = "hidden", value = "true")
                             }))
-    @PublicEndpoint
     @PostMapping(value = McpConstant.OAUTH2_REGISTER, consumes = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<?>> register(
-            @RequestBody OAuthClientRegistrationRequestVO request,
-            @org.springframework.web.bind.annotation.RequestHeader(
-                            value = RequestConstant.Header.X_AUTH_PRINCIPAL,
-                            required = false)
-                    String principalJson) {
+    public Mono<ResponseEntity<?>> register(@RequestBody OAuthClientRegistrationRequestVO request) {
         if (request == null || oauthClientBuilder.isUnknownClientType(request)) {
             return oauthAnyError(new OAuthProtocolException(
                     HttpStatus.BAD_REQUEST.value(), "invalid_client_metadata", "unsupported client_type"));
         }
-        Mono<ResponseEntity<?>> response = oauthMcpRuntimeService
-                .registerClient(oauthClientBuilder.buildBOByRequestVO(request), parsePrincipal(principalJson))
+        Mono<ResponseEntity<?>> response = getPrincipalHeader()
+                .flatMap(principal -> oauthMcpRuntimeService.registerClient(
+                        oauthClientBuilder.buildBOByRequestVO(request), principal))
                 .<ResponseEntity<?>>map(
                         value -> ResponseEntity.status(HttpStatus.CREATED).body(value));
         return response.onErrorResume(OAuthProtocolException.class, this::oauthAnyError);
@@ -153,7 +144,6 @@ public class OAuthController {
      * Handle the OAuth 2.1 authorization endpoint with PKCE, redirecting the user agent.
      *
      * @param params        OAuth 2.1 authorization request parameters (client_id, redirect_uri, response_type, scope, PKCE, state)
-     * @param principalJson optional serialized principal header identifying the consenting user
      * @return a 302 redirect to the consent or callback location; OAuth protocol errors map to the spec status
      */
     @Operation(
@@ -170,7 +160,6 @@ public class OAuthController {
                                 @ExtensionProperty(name = "openWorld", value = "false"),
                                 @ExtensionProperty(name = "hidden", value = "true")
                             }))
-    @PublicEndpoint
     @GetMapping(McpConstant.OAUTH2_AUTHORIZE)
     public Mono<ResponseEntity<Map<String, Object>>> authorize(
             @Parameter(
@@ -179,13 +168,9 @@ public class OAuthController {
                             example =
                                     "client_id=my-client&response_type=code&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback&scope=openid&state=xyz&code_challenge=abc123&code_challenge_method=S256&consent=approve")
                     @RequestParam
-                    MultiValueMap<String, String> params,
-            @org.springframework.web.bind.annotation.RequestHeader(
-                            value = RequestConstant.Header.X_AUTH_PRINCIPAL,
-                            required = false)
-                    String principalJson) {
-        return oauthMcpRuntimeService
-                .authorize(firstValues(params), parsePrincipal(principalJson))
+                    MultiValueMap<String, String> params) {
+        return getPrincipalHeader()
+                .flatMap(principal -> oauthMcpRuntimeService.authorize(firstValues(params), principal))
                 .map(location -> ResponseEntity.status(HttpStatus.FOUND)
                         .location(location)
                         .<Map<String, Object>>build())
@@ -287,18 +272,5 @@ public class OAuthController {
         Map<String, String> map = new LinkedHashMap<>();
         values.forEach((key, value) -> map.put(key, value.isEmpty() ? "" : value.get(0)));
         return map;
-    }
-
-    /**
-     * Deserialize the principal header JSON, returning null when blank.
-     *
-     * @param principalJson the principal header JSON string
-     * @return the parsed principal header, or null
-     */
-    private RequestHeader.PrincipalHeader parsePrincipal(String principalJson) {
-        if (StringUtils.isBlank(principalJson)) {
-            return null;
-        }
-        return JsonUtil.parseObject(principalJson, RequestHeader.PrincipalHeader.class);
     }
 }

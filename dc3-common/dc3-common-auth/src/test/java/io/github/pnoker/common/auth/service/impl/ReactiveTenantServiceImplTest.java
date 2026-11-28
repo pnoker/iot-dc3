@@ -30,6 +30,7 @@ import io.github.pnoker.common.auth.repository.TenantFilter;
 import io.github.pnoker.common.enums.EnableFlagEnum;
 import io.github.pnoker.common.exception.DuplicateException;
 import io.github.pnoker.common.exception.NotFoundException;
+import io.github.pnoker.common.exception.RequestException;
 import io.github.pnoker.db.core.page.OffsetPage;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -89,6 +90,33 @@ class ReactiveTenantServiceImplTest {
         StepVerifier.create(service.add(tenant))
                 .assertNext(result -> assertThat(result.getId()).isEqualTo(42L))
                 .verifyComplete();
+    }
+
+    @Test
+    void addRejectsReservedSystemTenantCode() {
+        StepVerifier.create(service.add(tenant("Another System Tenant", "default")))
+                .expectError(RequestException.class)
+                .verify();
+        verify(tenantStore, never()).insert(any());
+    }
+
+    @Test
+    void updateRejectsReassigningReservedSystemTenantCode() {
+        TenantBO tenant = tenant("Acme", "default");
+        tenant.setId(42L);
+
+        StepVerifier.create(service.update(tenant))
+                .expectError(RequestException.class)
+                .verify();
+        verify(tenantStore, never()).update(any());
+    }
+
+    @Test
+    void deleteRejectsSystemTenant() {
+        StepVerifier.create(service.delete(1L, 2L, "operator"))
+                .expectError(RequestException.class)
+                .verify();
+        verify(tenantStore, never()).delete(any(), any(), any());
     }
 
     @Test

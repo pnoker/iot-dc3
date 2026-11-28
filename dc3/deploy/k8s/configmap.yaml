@@ -24,7 +24,7 @@ metadata:
     app.kubernetes.io/part-of: iot-dc3
 data:
   # Runtime profile / feature flags
-  NODE_ENV: "test"
+  NODE_ENV: "pro"
   APM_AGENT_ENABLE: "false"
 
   # Center-to-center service discovery (k8s Service DNS names).

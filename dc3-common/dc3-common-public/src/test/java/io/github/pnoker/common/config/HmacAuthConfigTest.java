@@ -32,10 +32,15 @@ class HmacAuthConfigTest {
 
     @Test
     void hmacAuthSignerIsDisabledWhenNoSecretConfigured() {
-        contextRunner.run(context -> {
+        contextRunner.withPropertyValues("spring.profiles.active=test").run(context -> {
             assertThat(context).hasSingleBean(HmacAuthSigner.class);
             assertThat(context.getBean(HmacAuthSigner.class).isEnabled()).isFalse();
         });
+    }
+
+    @Test
+    void hmacAuthSignerFailsFastWithoutSecretOutsideExplicitLocalEnvironment() {
+        contextRunner.run(context -> assertThat(context).hasFailed());
     }
 
     @Test

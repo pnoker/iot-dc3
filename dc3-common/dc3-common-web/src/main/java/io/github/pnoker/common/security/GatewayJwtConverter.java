@@ -65,15 +65,12 @@ public class GatewayJwtConverter implements ServerAuthenticationConverter {
             return Mono.empty();
         }
 
-        // HMAC signature verification
-        if (hmacAuthSigner.isEnabled()) {
-            String sign = RequestUtil.getRequestHeader(exchange.getRequest(), RequestConstant.Header.X_AUTH_SIGN);
-            if (!hmacAuthSigner.verify(principal, sign)) {
-                log.warn(
-                        "Request rejected, reason=invalidHmacSignature, path={}",
-                        exchange.getRequest().getURI().getRawPath());
-                return Mono.empty();
-            }
+        String sign = RequestUtil.getRequestHeader(exchange.getRequest(), RequestConstant.Header.X_AUTH_SIGN);
+        if (!hmacAuthSigner.verify(principal, sign)) {
+            log.warn(
+                    "Request rejected, reason=invalidHmacSignature, path={}",
+                    exchange.getRequest().getURI().getRawPath());
+            return Mono.empty();
         }
 
         RequestHeader.PrincipalHeader principalHeader;

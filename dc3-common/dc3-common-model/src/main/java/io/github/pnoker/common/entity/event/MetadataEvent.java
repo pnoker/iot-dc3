@@ -45,40 +45,10 @@ public class MetadataEvent extends ApplicationEvent {
 
     private final Set<String> targetServices;
 
-    /**
-     * Constructor.
-     *
-     * @param source       Event source object
-     * @param id           Metadata ID
-     * @param metadataType Metadata type
-     * @param operateType  Metadata operation type
-     */
-    public MetadataEvent(Object source, Long id, MetadataTypeEnum metadataType, MetadataOperateTypeEnum operateType) {
-        this(source, null, id, metadataType, operateType, Collections.emptySet());
-    }
-
     /** metadata event. */
     public MetadataEvent(
             Object source, Long tenantId, Long id, MetadataTypeEnum metadataType, MetadataOperateTypeEnum operateType) {
         this(source, tenantId, id, metadataType, operateType, Collections.emptySet());
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param source         Event source object
-     * @param id             Metadata ID
-     * @param metadataType   Metadata type
-     * @param operateType    Metadata operation type
-     * @param targetServices Driver services that must receive this event
-     */
-    public MetadataEvent(
-            Object source,
-            Long id,
-            MetadataTypeEnum metadataType,
-            MetadataOperateTypeEnum operateType,
-            Collection<String> targetServices) {
-        this(source, null, id, metadataType, operateType, targetServices);
     }
 
     /** metadata event. */
@@ -90,6 +60,9 @@ public class MetadataEvent extends ApplicationEvent {
             MetadataOperateTypeEnum operateType,
             Collection<String> targetServices) {
         super(source);
+        if (tenantId == null || tenantId <= 0) {
+            throw new IllegalArgumentException("Metadata event tenant must be a positive identifier");
+        }
         this.tenantId = tenantId;
         this.id = id;
         this.metadataType = metadataType;

@@ -42,7 +42,7 @@ CREATE TABLE dc3_label
     label_color       TEXT         DEFAULT '#F4F4F5' NOT NULL,         -- Label color
     entity_type_flag  SMALLINT     DEFAULT 0 NOT NULL,                 -- Entity type flag
     enable_flag       SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id         BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id        BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name      TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -90,7 +90,7 @@ CREATE TABLE dc3_label_bind
     entity_type_flag  SMALLINT     DEFAULT 0 NOT NULL,                 -- Entity type flag
     label_id          BIGINT       DEFAULT 0 NOT NULL,                 -- Label ID
     entity_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Entity ID
-    tenant_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id         BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id        BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name      TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -142,7 +142,7 @@ CREATE TABLE dc3_group
     group_index       SMALLINT     DEFAULT 0 NOT NULL,                 -- Group order
     entity_type_flag  SMALLINT     DEFAULT 0 NOT NULL,                 -- Entity type flag
     enable_flag       SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id         BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id        BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name      TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -193,7 +193,7 @@ CREATE TABLE dc3_group_bind
     entity_type_flag  SMALLINT     DEFAULT 0 NOT NULL,                 -- Entity type flag
     group_id          BIGINT       DEFAULT 0 NOT NULL,                 -- Group ID
     entity_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Entity ID
-    tenant_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id         BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id        BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name      TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -243,7 +243,7 @@ CREATE TABLE dc3_driver
     driver_type_flag  SMALLINT     DEFAULT 0 NOT NULL,                 -- Driver type flag
     driver_ext        JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Driver extension information
     enable_flag       SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id         BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature         TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
     version           INTEGER      DEFAULT 0 NOT NULL,                 -- Version
@@ -296,7 +296,7 @@ COMMENT ON COLUMN dc3_driver.deleted IS 'Logical delete flag, 0: not deleted, 1:
 -- separately so registering a second pod never overwrites the first pod's identity.
 CREATE TABLE dc3_driver_instance
 (
-    tenant_id       BIGINT       NOT NULL,                           -- Tenant ID
+    tenant_id       BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     driver_id       BIGINT       NOT NULL,                           -- Logical driver ID
     node_id         TEXT         NOT NULL,                           -- Stable runtime node ID
     client_id       TEXT         NOT NULL,                           -- Unique messaging client ID
@@ -313,7 +313,7 @@ CREATE INDEX idx_driver_instance_active
 
 CREATE TABLE dc3_device_lease
 (
-    tenant_id      BIGINT       NOT NULL,                           -- Tenant ID
+    tenant_id      BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     driver_id      BIGINT       NOT NULL,                           -- Logical driver ID
     device_id      BIGINT       NOT NULL,                           -- Device ID
     owner_node     TEXT         NOT NULL,                           -- Owning runtime node ID
@@ -329,7 +329,7 @@ CREATE INDEX idx_device_lease_owner
 
 CREATE TABLE dc3_driver_device_revision
 (
-    tenant_id  BIGINT  NOT NULL, -- Tenant ID
+    tenant_id  BIGINT  NOT NULL CHECK (tenant_id > 0), -- Tenant ID
     driver_id  BIGINT  NOT NULL, -- Logical driver ID
     revision   BIGINT  NOT NULL, -- Monotonic device-set revision
     PRIMARY KEY (tenant_id, driver_id)
@@ -337,7 +337,7 @@ CREATE TABLE dc3_driver_device_revision
 
 CREATE TABLE dc3_driver_lease_state
 (
-    tenant_id           BIGINT       NOT NULL,                           -- Tenant ID
+    tenant_id           BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     driver_id           BIGINT       NOT NULL,                           -- Logical driver ID
     membership_hash     VARCHAR(64)  NOT NULL,                           -- SHA-256 hash of active runtime membership
     device_revision     BIGINT       NOT NULL,                           -- Last assigned device-set revision
@@ -391,7 +391,7 @@ CREATE TABLE dc3_driver_attribute
     driver_id            BIGINT       DEFAULT 0 NOT NULL,                 -- Driver ID
     attribute_ext        JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Driver attribute extension information
     enable_flag          SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id            BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id            BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark               TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
     version              INTEGER      DEFAULT 0 NOT NULL,                 -- Version
@@ -450,7 +450,7 @@ CREATE TABLE dc3_point_attribute
     driver_id            BIGINT       DEFAULT 0 NOT NULL,                 -- Driver ID
     attribute_ext        JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Point attribute extension information
     enable_flag          SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id            BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id            BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark               TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
     version              INTEGER      DEFAULT 0 NOT NULL,                 -- Version
@@ -509,7 +509,7 @@ CREATE TABLE dc3_command_attribute
     driver_id            BIGINT       DEFAULT 0 NOT NULL,                 -- Driver ID
     attribute_ext        JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Command attribute extension information
     enable_flag          SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id            BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id            BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark               TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
     version              INTEGER      DEFAULT 0 NOT NULL,                 -- Version
@@ -568,7 +568,7 @@ CREATE TABLE dc3_event_attribute
     driver_id            BIGINT       DEFAULT 0 NOT NULL,                 -- Driver ID
     attribute_ext        JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Event attribute extension information
     enable_flag          SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id            BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id            BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark               TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
     version              INTEGER      DEFAULT 0 NOT NULL,                 -- Version
@@ -626,7 +626,7 @@ CREATE TABLE dc3_profile
     profile_type_flag   SMALLINT     DEFAULT 2 NOT NULL,                 -- Profile type flag
     profile_ext         JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Profile extension information
     enable_flag         SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id           BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id           BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark              TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature           TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
     version             INTEGER      DEFAULT 0 NOT NULL,                 -- Version
@@ -688,7 +688,7 @@ CREATE TABLE dc3_point
     profile_id       BIGINT       DEFAULT 0 NOT NULL,                 -- Profile ID
     point_ext        JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Point extension information
     enable_flag      SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id        BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id        BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark           TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature        TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
     version          INTEGER      DEFAULT 0 NOT NULL,                 -- Version
@@ -753,7 +753,7 @@ CREATE TABLE dc3_device
     profile_id     BIGINT,                                          -- Profile ID (device belongs to single profile)
     device_ext     JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Device extension information
     enable_flag    SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id      BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id      BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark         TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature      TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
     version        INTEGER      DEFAULT 0 NOT NULL,                 -- Version
@@ -875,7 +875,7 @@ CREATE TABLE dc3_driver_attribute_config
     device_id      BIGINT       DEFAULT 0 NOT NULL,                 -- Device ID
     config_ext     JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Driver configuration information
     enable_flag    SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id      BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id      BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark         TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature      TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
     version        INTEGER      DEFAULT 0 NOT NULL,                 -- Version
@@ -933,7 +933,7 @@ CREATE TABLE dc3_point_attribute_config
     config_ext     JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Point configuration information
     point_id       BIGINT       DEFAULT 0 NOT NULL,                 -- Point ID
     enable_flag    SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id      BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id      BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark         TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature      TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
     version        INTEGER      DEFAULT 0 NOT NULL,                 -- Version
@@ -991,7 +991,7 @@ CREATE TABLE dc3_command_attribute_config
     config_ext     JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Command configuration information
     command_id     BIGINT       DEFAULT 0 NOT NULL,                 -- Command ID
     enable_flag    SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id      BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id      BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark         TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature      TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
     version        INTEGER      DEFAULT 0 NOT NULL,                 -- Version
@@ -1048,7 +1048,7 @@ CREATE TABLE dc3_event_attribute_config
     config_ext     JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Event configuration information
     event_id       BIGINT       DEFAULT 0 NOT NULL,                 -- Event ID
     enable_flag    SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id      BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id      BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark         TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature      TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
     version        INTEGER      DEFAULT 0 NOT NULL,                 -- Version
@@ -1106,7 +1106,7 @@ CREATE TABLE dc3_command
     timeout            INTEGER      DEFAULT 30 NOT NULL,                -- Timeout in seconds
     command_ext        JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Command extension information
     enable_flag        SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id          BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id          BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     profile_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Profile ID
     remark             TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature          TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
@@ -1170,7 +1170,7 @@ CREATE TABLE dc3_command_param
     default_value         TEXT         DEFAULT ''::TEXT NOT NULL,          -- Default value
     param_ext             JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Param extension information
     enable_flag           SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id             BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id             BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     command_id            BIGINT       DEFAULT 0 NOT NULL,                 -- Command ID
     remark                TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature             TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
@@ -1234,7 +1234,7 @@ CREATE TABLE dc3_event
     event_level_flag  SMALLINT     DEFAULT 0 NOT NULL,                 -- Event level flag, 0: low, 1: medium, 2: high, 3: critical
     event_ext         JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Event extension information
     enable_flag       SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id         BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     profile_id        BIGINT       DEFAULT 0 NOT NULL,                 -- Profile ID
     remark            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature         TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature
@@ -1294,7 +1294,7 @@ CREATE TABLE dc3_event_param
     param_type_flag  SMALLINT     DEFAULT 0 NOT NULL,                 -- Param type flag
     param_ext        JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Param extension information
     enable_flag      SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id        BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id        BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     event_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Event ID
     remark           TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     signature        TEXT         DEFAULT ''::TEXT NOT NULL,          -- Signature

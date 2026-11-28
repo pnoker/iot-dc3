@@ -268,7 +268,7 @@ COMMENT ON COLUMN dc3_local_credential.deleted IS 'Logical delete flag, 0: not d
 CREATE TABLE dc3_tenant_membership
 (
     id                 BIGINT       PRIMARY KEY NOT NULL,               -- Primary key ID
-    tenant_id          BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id          BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     principal_id       BIGINT       DEFAULT 0 NOT NULL,                 -- Principal ID
     principal_type     TEXT         DEFAULT 'USER'::TEXT NOT NULL,      -- Principal type
     membership_status  TEXT         DEFAULT 'ACTIVE'::TEXT NOT NULL,    -- Membership status
@@ -289,6 +289,8 @@ CREATE TABLE dc3_tenant_membership
 
 CREATE UNIQUE INDEX idx_tenant_membership_active_unique
     ON dc3_tenant_membership (tenant_id, principal_id) WHERE deleted = 0;
+CREATE UNIQUE INDEX idx_tenant_membership_principal_active_unique
+    ON dc3_tenant_membership (principal_id) WHERE deleted = 0 AND membership_status = 'ACTIVE';
 CREATE INDEX idx_tenant_membership_principal
     ON dc3_tenant_membership (principal_id) WHERE deleted = 0;
 
@@ -322,7 +324,7 @@ CREATE TABLE dc3_service_account
 (
     id                     BIGINT       PRIMARY KEY NOT NULL,               -- Primary key ID
     principal_id           BIGINT       DEFAULT 0 NOT NULL,                 -- Principal ID
-    tenant_id              BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id              BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     service_account_name   TEXT         DEFAULT ''::TEXT NOT NULL,          -- Service account name
     owner_principal_id     BIGINT       DEFAULT 0 NOT NULL,                 -- Owner principal ID
     purpose                TEXT         DEFAULT ''::TEXT NOT NULL,          -- Service account purpose
@@ -379,7 +381,7 @@ COMMENT ON COLUMN dc3_service_account.deleted IS 'Logical delete flag, 0: not de
 CREATE TABLE dc3_identity_provider
 (
     id                 BIGINT       PRIMARY KEY NOT NULL,               -- Primary key ID
-    tenant_id          BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id          BIGINT       NOT NULL CHECK (tenant_id >= 0),    -- Tenant ID; 0 is the explicit system-shared provider
     provider_code      TEXT         DEFAULT ''::TEXT NOT NULL,          -- Identity provider code
     provider_name      TEXT         DEFAULT ''::TEXT NOT NULL,          -- Identity provider name
     provider_type      TEXT         DEFAULT 'OIDC'::TEXT NOT NULL,      -- Identity provider type
@@ -529,7 +531,7 @@ CREATE TABLE dc3_role
     role_code       TEXT         DEFAULT ''::TEXT NOT NULL,          -- Role code
     role_ext        JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Role extension information
     enable_flag     SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id       BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id       BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark          TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id      BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name    TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -633,7 +635,7 @@ COMMENT ON COLUMN dc3_resource.deleted IS 'Logical delete flag, 0: not deleted, 
 CREATE TABLE dc3_role_principal_bind
 (
     id              BIGINT       PRIMARY KEY NOT NULL,               -- Primary key ID
-    tenant_id       BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id       BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     role_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Role ID
     principal_id    BIGINT       DEFAULT 0 NOT NULL,                 -- Principal ID
     principal_type  TEXT         DEFAULT 'USER'::TEXT NOT NULL,      -- Principal type
@@ -728,7 +730,7 @@ CREATE TABLE dc3_driver_token
     expire_flag     SMALLINT     DEFAULT 0 NOT NULL,                 -- Expiration flag
     expire_time     TIMESTAMPTZ  DEFAULT CURRENT_TIMESTAMP NOT NULL, -- Expiration time
     enable_flag     SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id       BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id       BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark          TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id      BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name    TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -832,7 +834,7 @@ CREATE TABLE dc3_oauth_registered_client
     client_type                   TEXT         DEFAULT 'PUBLIC'::TEXT NOT NULL,    -- OAuth client type, PUBLIC: public client, CONFIDENTIAL: confidential client
     owner_principal_id            BIGINT       DEFAULT 0 NOT NULL,                 -- Owner principal ID
     service_account_principal_id  BIGINT       DEFAULT 0 NOT NULL,                 -- Service account principal ID
-    tenant_id                     BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id                     BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     client_secret_hash            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Client secret hash
     client_secret_expires_at      TIMESTAMPTZ,                                     -- Client secret expiration time
     client_auth_methods           TEXT         DEFAULT ''::TEXT NOT NULL,          -- Client authentication methods
@@ -910,7 +912,7 @@ CREATE TABLE dc3_oauth_authorization
     client_id                    TEXT         DEFAULT ''::TEXT NOT NULL,          -- OAuth client ID
     principal_id                 BIGINT       DEFAULT 0 NOT NULL,                 -- Principal ID
     principal_type               TEXT         DEFAULT 'USER'::TEXT NOT NULL,      -- Principal type
-    tenant_id                    BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id                    BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     mcp_connection_id            BIGINT       DEFAULT 0 NOT NULL,                 -- MCP connection ID
     authorization_grant_type     TEXT         DEFAULT ''::TEXT NOT NULL,          -- Authorization grant type
     authorized_scopes            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Authorized scopes
@@ -993,7 +995,7 @@ CREATE TABLE dc3_oauth_authorization_consent
     registered_client_id  BIGINT       DEFAULT 0 NOT NULL,                 -- Registered client ID
     client_id             TEXT         DEFAULT ''::TEXT NOT NULL,          -- OAuth client ID
     principal_id          BIGINT       DEFAULT 0 NOT NULL,                 -- Principal ID
-    tenant_id             BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id             BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     scopes                TEXT         DEFAULT ''::TEXT NOT NULL,          -- Consented scopes
     consent_ext           JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Consent extension information
     create_time           TIMESTAMPTZ  DEFAULT CURRENT_TIMESTAMP NOT NULL, -- Creation time
@@ -1033,7 +1035,7 @@ CREATE TABLE dc3_mcp_connection
     client_id        TEXT         DEFAULT ''::TEXT NOT NULL,                   -- OAuth client ID
     principal_id     BIGINT       DEFAULT 0 NOT NULL,                          -- Principal ID
     principal_type   TEXT         DEFAULT 'USER'::TEXT NOT NULL,               -- Principal type
-    tenant_id        BIGINT       DEFAULT 0 NOT NULL,                          -- Tenant ID
+    tenant_id        BIGINT       NOT NULL CHECK (tenant_id > 0),              -- Tenant ID
     grant_type       TEXT         DEFAULT 'authorization_code'::TEXT NOT NULL, -- OAuth grant type
     enable_flag      SMALLINT     DEFAULT 0 NOT NULL,                          -- Enable flag, 0: enabled, 1: disabled
     expire_time      TIMESTAMPTZ,                                              -- Expiration time
@@ -1222,7 +1224,7 @@ CREATE TABLE dc3_mcp_audit_log
 (
     id               BIGINT       PRIMARY KEY NOT NULL,               -- Primary key ID
     trace_id         TEXT         DEFAULT ''::TEXT NOT NULL,          -- Trace ID
-    tenant_id        BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id        BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     principal_id     BIGINT       DEFAULT 0 NOT NULL,                 -- Principal ID
     principal_type   TEXT         DEFAULT 'USER'::TEXT NOT NULL,      -- Principal type
     client_id        TEXT         DEFAULT ''::TEXT NOT NULL,          -- OAuth client ID
@@ -1289,7 +1291,7 @@ CREATE TABLE dc3_mcp_tool_confirmation
 (
     id               BIGINT       PRIMARY KEY NOT NULL,               -- Primary key ID
     confirm_id       TEXT         DEFAULT ''::TEXT NOT NULL,          -- Confirmation ticket ID
-    tenant_id        BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id        BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     principal_id     BIGINT       DEFAULT 0 NOT NULL,                 -- Principal ID
     connection_id    BIGINT       DEFAULT 0 NOT NULL,                 -- MCP connection ID
     tool_id          TEXT         DEFAULT ''::TEXT NOT NULL,          -- MCP tool ID
@@ -1390,7 +1392,7 @@ COMMENT ON COLUMN dc3_menu.deleted IS 'Logical delete flag, 0: not deleted, 1: d
 CREATE TABLE IF NOT EXISTS dc3_identity_audit_log
 (
     id              BIGINT       PRIMARY KEY NOT NULL,               -- Primary key ID
-    tenant_id       BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id       BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     principal_id    BIGINT       DEFAULT 0 NOT NULL,                 -- Principal ID
     principal_type  TEXT         DEFAULT 'USER'::TEXT NOT NULL,      -- Principal type
     action          TEXT         DEFAULT ''::TEXT NOT NULL,          -- Audited action

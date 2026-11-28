@@ -54,6 +54,7 @@ MODULE_SQL_PREFIXES = {
     "dc3-common-data": ("03-", "05-"),
     "dc3-common-manager": ("04-",),
 }
+SYSTEM_SHARED_TENANT_TABLES = {"dc3_identity_provider", "dc3_model_provider", "dc3_model_config"}
 
 
 @dataclass(frozen=True)
@@ -61,6 +62,7 @@ class Table:
     name: str
     line: int
     columns: tuple[str, ...]
+    tenant_id_definition: str | None
 
 
 def collect_tables(text: str) -> list[Table]:
@@ -73,6 +75,7 @@ def collect_tables(text: str) -> list[Table]:
             continue
 
         columns: list[str] = []
+        tenant_id_definition = None
         for body_line in lines[index + 2:]:
             stripped = body_line.split("--", maxsplit=1)[0].strip().rstrip(",")
             if stripped == ");":
@@ -83,10 +86,12 @@ def collect_tables(text: str) -> list[Table]:
             column = column_match.group("column").lower()
             if column not in NON_COLUMN_PREFIXES:
                 columns.append(column)
+                if column == "tenant_id":
+                    tenant_id_definition = stripped
         else:
             raise ValueError(f"unterminated CREATE TABLE at line {index + 1}")
 
-        tables.append(Table(match.group("table").lower(), index + 1, tuple(columns)))
+        tables.append(Table(match.group("table").lower(), index + 1, tuple(columns), tenant_id_definition))
 
     return tables
 
@@ -113,6 +118,14 @@ def validate_file(path: Path) -> tuple[list[str], int, int]:
         for column in table.columns:
             if (table.name, column) not in column_comments:
                 errors.append(f"{label}.{column}: missing COMMENT ON COLUMN")
+        if "tenant_id" in table.columns:
+            definition = table.tenant_id_definition or ""
+            operator = ">=" if table.name in SYSTEM_SHARED_TENANT_TABLES else ">"
+            if "DEFAULT" in definition.upper():
+                errors.append(f"{label}.tenant_id: tenant default is forbidden; bind the value explicitly")
+            expected_check = f"CHECK (tenant_id {operator} 0)"
+            if expected_check not in definition:
+                errors.append(f"{label}.tenant_id: expected {expected_check}")
 
     return errors, len(tables), sum(len(table.columns) for table in tables)
 

@@ -26,7 +26,7 @@ export POSTGRES_USERNAME=dc3
 export POSTGRES_PASSWORD=dc3dc3dc3
 export POSTGRES_DB=dc3
 export DC3_R2DBC_URL=r2dbc:postgresql://localhost:35432/dc3
-export DC3_SCHEMA_FINGERPRINT=78692f01fac7814f6a225ff87532502536a23972bf05dd0ab8768e629be19dc8
+export DC3_SCHEMA_FINGERPRINT=b2325e166526c0eb5dfd546ef2544aa783e1658fb69c82c26c5a74d6e4d18be6
 export DC3_SCHEMA_CONTRACT=r2dbc-flag-day-v1
 
 # Message broker selection (docs/mq-brokers.md); rabbitmq is the default

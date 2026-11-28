@@ -17,6 +17,7 @@
 package io.github.pnoker.db.tck;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.pnoker.common.agentic.entity.bo.SessionBO;
 import io.github.pnoker.common.agentic.entity.model.SessionExt;
@@ -692,6 +693,46 @@ abstract class AbstractDbDialectContractTest {
                 .block();
         assertThat(raw).isNotNull();
         assertThat(((Number) raw.get("deleted")).intValue()).isEqualTo(1);
+    }
+
+    @Test
+    void tenantSchemaAndSingleActiveMembershipAreFailClosed() {
+        long tenant = id(), otherTenant = id(), principal = id(), membership = id();
+        client().sql("INSERT INTO dc3_auth.dc3_tenant_membership "
+                        + "(id,tenant_id,principal_id,principal_type,membership_status) "
+                        + "VALUES (:id,:tenant,:principal,'USER','ACTIVE')")
+                .bind("id", membership)
+                .bind("tenant", tenant)
+                .bind("principal", principal)
+                .fetch()
+                .rowsUpdated()
+                .block();
+
+        assertThatThrownBy(() -> client().sql("INSERT INTO dc3_auth.dc3_tenant_membership "
+                                + "(id,tenant_id,principal_id,principal_type,membership_status) "
+                                + "VALUES (:id,:tenant,:principal,'USER','ACTIVE')")
+                        .bind("id", id())
+                        .bind("tenant", otherTenant)
+                        .bind("principal", principal)
+                        .fetch()
+                        .rowsUpdated()
+                        .block())
+                .hasMessageContaining("idx_tenant_membership_principal_active_unique");
+
+        assertThatThrownBy(() -> client().sql("INSERT INTO dc3_auth.dc3_role "
+                                + "(id,role_name,role_code,tenant_id) VALUES (:id,'Invalid','invalid',0)")
+                        .bind("id", id())
+                        .fetch()
+                        .rowsUpdated()
+                        .block())
+                .hasMessageContaining("tenant_id");
+        assertThatThrownBy(() -> client().sql("INSERT INTO dc3_auth.dc3_role "
+                                + "(id,role_name,role_code) VALUES (:id,'Missing','missing')")
+                        .bind("id", id())
+                        .fetch()
+                        .rowsUpdated()
+                        .block())
+                .hasMessageContaining("tenant_id");
     }
 
     @Test

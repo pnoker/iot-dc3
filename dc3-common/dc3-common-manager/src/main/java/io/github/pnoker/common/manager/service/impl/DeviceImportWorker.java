@@ -171,8 +171,8 @@ public class DeviceImportWorker {
 
     private void publishMetadata(DeviceBO device) {
         try {
-            metadataEventPublisher.publishEvent(
-                    new MetadataEvent(this, device.getId(), MetadataTypeEnum.DEVICE, MetadataOperateTypeEnum.ADD));
+            metadataEventPublisher.publishEvent(new MetadataEvent(
+                    this, device.getTenantId(), device.getId(), MetadataTypeEnum.DEVICE, MetadataOperateTypeEnum.ADD));
         } catch (RuntimeException error) {
             log.error("Device import committed but metadata notification failed, deviceId={}", device.getId(), error);
         }

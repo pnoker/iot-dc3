@@ -17,6 +17,7 @@
 package io.github.pnoker.common.auth.service.impl;
 
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import io.github.pnoker.common.auth.entity.bo.TenantMembershipBO;
@@ -25,6 +26,7 @@ import io.github.pnoker.common.auth.entity.model.TenantMembershipDO;
 import io.github.pnoker.common.auth.repository.ReactiveTenantMembershipCommandStore;
 import io.github.pnoker.common.enums.MembershipStatusEnum;
 import io.github.pnoker.common.enums.PrincipalTypeEnum;
+import io.github.pnoker.common.exception.RequestException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -46,6 +48,7 @@ class ReactiveTenantMembershipCommandServiceImplTest {
         TenantMembershipBO input = membership(7L, 9L);
         TenantMembershipDO row = new TenantMembershipDO();
         TenantMembershipBO saved = membership(7L, 9L);
+        when(store.hasActiveMembership(9L)).thenReturn(Mono.just(false));
         when(builder.buildDOByBO(input)).thenReturn(row);
         when(store.insert(row)).thenReturn(Mono.just(row));
         when(builder.buildBOByDO(row)).thenReturn(saved);
@@ -54,6 +57,17 @@ class ReactiveTenantMembershipCommandServiceImplTest {
                 .expectNext(saved)
                 .verifyComplete();
         verify(store).insert(row);
+    }
+
+    @Test
+    void addRejectsPrincipalAlreadyActiveInAnotherTenant() {
+        TenantMembershipBO input = membership(7L, 1L);
+        when(store.hasActiveMembership(1L)).thenReturn(Mono.just(true));
+
+        StepVerifier.create(new ReactiveTenantMembershipCommandServiceImpl(store, builder).add(input))
+                .expectError(RequestException.class)
+                .verify();
+        verifyNoInteractions(builder);
     }
 
     @Test

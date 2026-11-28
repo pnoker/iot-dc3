@@ -36,8 +36,8 @@ import org.apache.commons.lang3.StringUtils;
  * <p>
  * The shared secret is read from {@code dc3.auth.hmac.secret} (or the {@code
  * AUTH_HMAC_SECRET} environment variable). When neither is set in dev/test, signing is
- * disabled and a loud warning is emitted at startup. Protected environments fail fast
- * before this signer is created.
+ * disabled and a loud warning is emitted at startup. Non-local environments fail fast
+ * before this signer is created, and downstream converters never trust unsigned headers.
  *
  * @author pnoker
  * @since 2016.10.1

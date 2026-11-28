@@ -26,6 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import io.github.pnoker.common.entity.event.MetadataEvent;
 import io.github.pnoker.common.manager.entity.bo.DeviceBO;
 import io.github.pnoker.common.manager.entity.operation.DeviceImportJob;
 import io.github.pnoker.common.manager.entity.operation.DeviceImportManifest;
@@ -122,6 +123,7 @@ class DeviceImportWorkerTest {
         OperationState running = pending.transition(OperationState.Status.RUNNING, 5, NOW.plusSeconds(1));
         DeviceBO saved = new DeviceBO();
         saved.setId(101L);
+        saved.setTenantId(7L);
         when(jobStore.claim(eq(OPERATION_ID), any(), any(), any())).thenReturn(Mono.just(job));
         when(operationRepository.getById(any(), eq(OPERATION_ID))).thenReturn(Mono.just(pending), Mono.just(running));
         when(operationRepository.transition(any(), eq(OPERATION_ID), eq(OperationState.Status.PENDING), any()))
@@ -146,7 +148,9 @@ class DeviceImportWorkerTest {
         order.verify(operationRepository).transition(any(), eq(OPERATION_ID), eq(OperationState.Status.RUNNING), any());
         order.verify(jobStore).delete(OPERATION_ID, 7L);
         verify(transactionalOperator).transactional(any(Mono.class));
-        verify(metadataEventPublisher).publishEvent(any());
+        ArgumentCaptor<MetadataEvent> metadataEvent = ArgumentCaptor.forClass(MetadataEvent.class);
+        verify(metadataEventPublisher).publishEvent(metadataEvent.capture());
+        assertThat(metadataEvent.getValue().getTenantId()).isEqualTo(7L);
     }
 
     @Test
@@ -205,6 +209,7 @@ class DeviceImportWorkerTest {
         OperationState running = pending.transition(OperationState.Status.RUNNING, 5, NOW.plusSeconds(1));
         DeviceBO saved = new DeviceBO();
         saved.setId(101L);
+        saved.setTenantId(7L);
         when(jobStore.claim(eq(OPERATION_ID), any(), any(), any())).thenReturn(Mono.just(job));
         when(operationRepository.getById(any(), eq(OPERATION_ID))).thenReturn(Mono.just(pending), Mono.just(running));
         when(operationRepository.transition(any(), eq(OPERATION_ID), eq(OperationState.Status.PENDING), any()))

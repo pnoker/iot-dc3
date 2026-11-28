@@ -39,6 +39,9 @@ secrets:
   AUTH_HMAC_SECRET: ""
   AGENTIC_FALLBACK_OPENAI_API_KEY: ""
 
+config:
+  NODE_ENV: pro
+
 services:
   gateway:
     replicas: 3

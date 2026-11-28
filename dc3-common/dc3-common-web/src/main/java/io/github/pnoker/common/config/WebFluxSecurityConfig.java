@@ -148,7 +148,6 @@ public class WebFluxSecurityConfig {
      * @param environment                  environment
      * @param docsPublicEnabled            docs public enabled
      * @param docsInternalSignatureEnabled docs internal signature enabled
-     * @param oauthDcrEnabled              oauth dcr enabled
      * @return security web filter chain result
      */
     @Bean
@@ -158,8 +157,7 @@ public class WebFluxSecurityConfig {
             HmacAuthSigner hmacAuthSigner,
             Environment environment,
             @Value("${dc3.docs.public-enabled:true}") boolean docsPublicEnabled,
-            @Value("${dc3.docs.internal-signature-enabled:false}") boolean docsInternalSignatureEnabled,
-            @Value("${dc3.oauth.dcr.enabled:false}") boolean oauthDcrEnabled) {
+            @Value("${dc3.docs.internal-signature-enabled:false}") boolean docsInternalSignatureEnabled) {
 
         validateDocsSecurity(environment, hmacAuthSigner, docsInternalSignatureEnabled);
 
@@ -189,12 +187,10 @@ public class WebFluxSecurityConfig {
                         .permitAll()
                         .pathMatchers(HttpMethod.POST, McpConstant.OAUTH2_REVOKE)
                         .permitAll()
-                        // Dynamic Client Registration (RFC 7591) for external MCP clients. Open in
-                        // dev/test for convenience; in pre/pro it stays closed unless explicitly
-                        // enabled via dc3.oauth.dcr.enabled=true. Admin UI registration is unaffected
-                        // — it goes through the @perm.can('mcp','add')-gated management endpoint.
+                        // Registration creates a tenant-owned OAuth client, so it requires an
+                        // authenticated principal in every environment.
                         .pathMatchers(HttpMethod.POST, McpConstant.OAUTH2_REGISTER)
-                        .access((authentication, context) -> dcrAccess(environment, oauthDcrEnabled))
+                        .authenticated()
                         // Health probes must stay unauthenticated — compose/k8s readiness
                         // checks have no credentials. Everything else under /actuator
                         // (prometheus, metrics, info) stays open in dev/test for local
@@ -266,12 +262,6 @@ public class WebFluxSecurityConfig {
                                         .value()),
                         sign);
         return Mono.just(new AuthorizationDecision(allowed));
-    }
-
-    private Mono<AuthorizationResult> dcrAccess(Environment environment, boolean dcrEnabled) {
-        // Open in non-protected environments; in pre/pro closed unless explicitly enabled.
-        boolean allow = !isProtectedEnvironment(environment) || dcrEnabled;
-        return Mono.just(new AuthorizationDecision(allow));
     }
 
     private Mono<AuthorizationResult> actuatorAccess(Mono<Authentication> authentication, Environment environment) {

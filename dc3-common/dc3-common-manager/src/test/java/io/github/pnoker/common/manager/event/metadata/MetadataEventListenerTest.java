@@ -16,6 +16,7 @@
  */
 package io.github.pnoker.common.manager.event.metadata;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
@@ -87,9 +88,10 @@ class MetadataEventListenerTest {
     }
 
     @Test
-    void eventWithoutTenantIsDropped() {
-        listener.onApplicationEvent(
-                new MetadataEvent(this, 10L, MetadataTypeEnum.DEVICE, MetadataOperateTypeEnum.UPDATE));
+    void eventWithoutTenantIsRejectedAtConstruction() {
+        assertThatThrownBy(() ->
+                        new MetadataEvent(this, null, 10L, MetadataTypeEnum.DEVICE, MetadataOperateTypeEnum.UPDATE))
+                .isInstanceOf(IllegalArgumentException.class);
         verifyNoInteractions(driverService, messageSender);
     }
 

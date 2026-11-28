@@ -43,9 +43,18 @@ spring:
             - id: oauth_metadata_route
               uri: ${GATEWAY_ROUTE_AUTH_URI:http://${CENTER_AUTH_HOST:dc3-center-auth}:8300}
               predicates:
-                - Path=/.well-known/oauth-authorization-server,/oauth2/jwks,/oauth2/token,/oauth2/revoke,/oauth2/register
+                - Path=/.well-known/oauth-authorization-server,/oauth2/jwks,/oauth2/token,/oauth2/revoke
               filters:
                 - PrefixPath=/auth
+            # Dynamic client registration mutates tenant-owned OAuth clients and
+            # therefore requires the same authenticated principal as authorization.
+            - id: oauth_registration_route
+              uri: ${GATEWAY_ROUTE_AUTH_URI:http://${CENTER_AUTH_HOST:dc3-center-auth}:8300}
+              predicates:
+                - Path=/oauth2/register
+              filters:
+                - PrefixPath=/auth
+                - Authentic
             # OAuth authorization endpoint requires an existing DC3 login context
             - id: oauth_authorize_route
               uri: ${GATEWAY_ROUTE_AUTH_URI:http://${CENTER_AUTH_HOST:dc3-center-auth}:8300}

@@ -46,12 +46,17 @@ public class ReactiveTenantMembershipCommandServiceImpl implements ReactiveTenan
                     || membership.getPrincipalId() <= 0) {
                 return Mono.error(new RequestException("Tenant and principal are required"));
             }
-            return store.insert(builder.buildDOByBO(membership))
-                    .map(builder::buildBOByDO)
-                    .switchIfEmpty(Mono.error(new RequestException("Failed to create tenant membership")))
-                    .onErrorMap(
-                            DataIntegrityViolationException.class,
-                            error -> new DuplicateException("Tenant membership already exists"));
+            return store.hasActiveMembership(membership.getPrincipalId()).flatMap(alreadyActive -> {
+                if (Boolean.TRUE.equals(alreadyActive)) {
+                    return Mono.error(new RequestException("Principal already belongs to an active tenant"));
+                }
+                return store.insert(builder.buildDOByBO(membership))
+                        .map(builder::buildBOByDO)
+                        .switchIfEmpty(Mono.error(new RequestException("Failed to create tenant membership")))
+                        .onErrorMap(
+                                DataIntegrityViolationException.class,
+                                error -> new DuplicateException("Principal already belongs to an active tenant"));
+            });
         });
     }
 

@@ -59,7 +59,7 @@ COMMENT ON COLUMN dc3_schema_fingerprint.generated_at IS 'Fingerprint generation
 CREATE TABLE IF NOT EXISTS dc3_operation
 (
     operation_id     UUID         PRIMARY KEY,                            -- UUIDv7 operation identifier
-    tenant_id        BIGINT       NOT NULL,                               -- Owning tenant identifier
+    tenant_id        BIGINT       NOT NULL CHECK (tenant_id > 0),         -- Owning tenant identifier
     idempotency_key  TEXT         NOT NULL,                               -- Client idempotency key; unique within tenant
     request_hash     CHAR(64)     NOT NULL,                               -- Canonical request SHA-256
     status           TEXT         NOT NULL,                               -- Operation lifecycle status
@@ -99,7 +99,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_dc3_operation_tenant_id ON dc3_operation (
 CREATE TABLE IF NOT EXISTS dc3_manager.dc3_device_import_job
 (
     operation_id   UUID         PRIMARY KEY,                              -- UUIDv7 operation identifier
-    tenant_id      BIGINT       NOT NULL,                                 -- Owning tenant identifier
+    tenant_id      BIGINT       NOT NULL CHECK (tenant_id > 0),           -- Owning tenant identifier
     driver_id      BIGINT       NOT NULL,                                 -- Driver the imported devices attach to
     profile_id     BIGINT       NOT NULL,                                 -- Profile shared by the imported devices
     operator_id    BIGINT       DEFAULT 0 NOT NULL,                       -- Operator ID
@@ -126,7 +126,7 @@ COMMENT ON TABLE dc3_manager.dc3_device_import_job IS 'Durable XLSX device-impor
 CREATE TABLE IF NOT EXISTS dc3_outbox
 (
     event_id        UUID         PRIMARY KEY,                             -- UUIDv7 event identifier
-    tenant_id       BIGINT       NOT NULL,                                -- Owning tenant identifier
+    tenant_id       BIGINT       NOT NULL CHECK (tenant_id > 0),          -- Owning tenant identifier
     aggregate_type  TEXT         NOT NULL,                                -- Aggregate type
     aggregate_id    UUID,                                                 -- Aggregate UUID
     event_type      TEXT         NOT NULL,                                -- Event type
@@ -165,7 +165,7 @@ COMMENT ON COLUMN dc3_outbox.created_at IS 'Creation timestamp in UTC';
 -- ----------------------------
 CREATE TABLE IF NOT EXISTS dc3_idempotency
 (
-    tenant_id        BIGINT       NOT NULL,                               -- Owning tenant identifier
+    tenant_id        BIGINT       NOT NULL CHECK (tenant_id > 0),         -- Owning tenant identifier
     idempotency_key  TEXT         NOT NULL,                               -- Client supplied idempotency key
     request_hash     TEXT         NOT NULL,                               -- Canonical request SHA-256
     operation_id     UUID         NOT NULL,                               -- Associated operation UUID
@@ -216,7 +216,7 @@ COMMENT ON COLUMN dc3_platform_lock.expires_at IS 'Lease expiration timestamp in
 -- provide the idempotency boundary across Data Center replicas.
 CREATE TABLE IF NOT EXISTS dc3_point_value_ingest_outbox
 (
-    tenant_id       BIGINT            NOT NULL,                            -- Owning tenant ID
+    tenant_id       BIGINT            NOT NULL CHECK (tenant_id > 0),      -- Owning tenant ID
     message_id      TEXT              NOT NULL,                            -- Source message idempotency key
     schema_version  INTEGER           NOT NULL,                            -- Payload schema version
     driver_node     TEXT              NOT NULL,                            -- Source driver node
@@ -277,5 +277,5 @@ COMMENT ON COLUMN dc3_point_value_ingest_outbox.last_error IS 'Last processing e
 -- canonical authority and distribution points live in dc3/bin/schema_fingerprint.py.
 INSERT INTO dc3_schema_fingerprint
     (fingerprint_version, ddl_hash, schema_contract, id_format, time_format, json_format)
-VALUES (2, '78692f01fac7814f6a225ff87532502536a23972bf05dd0ab8768e629be19dc8', 'r2dbc-flag-day-v1', 'uuidv7-bigint', 'utc-micros', 'canonical-v1')
+VALUES (2, 'b2325e166526c0eb5dfd546ef2544aa783e1658fb69c82c26c5a74d6e4d18be6', 'r2dbc-flag-day-v1', 'uuidv7-bigint', 'utc-micros', 'canonical-v1')
 ON CONFLICT (fingerprint_version) DO NOTHING;

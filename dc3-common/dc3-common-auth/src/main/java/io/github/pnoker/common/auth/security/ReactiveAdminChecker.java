@@ -16,8 +16,9 @@
  */
 package io.github.pnoker.common.auth.security;
 
-import io.github.pnoker.common.auth.service.ReactiveTenantService;
+import io.github.pnoker.common.constant.service.AuthConstant;
 import io.github.pnoker.common.exception.ServiceException;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
@@ -27,17 +28,11 @@ import reactor.core.publisher.Mono;
 @RequiredArgsConstructor
 public class ReactiveAdminChecker {
 
-    private final ReactiveTenantService tenantService;
-
     /** Complete only when the principal is a system admin. */
     public Mono<Void> assertSystemAdmin(Long tenantId) {
-        return tenantService
-                .getById(tenantId)
-                .flatMap(
-                        tenant -> "default".equals(tenant.getTenantCode())
-                                ? Mono.<Void>empty()
-                                : Mono.error(
-                                        new ServiceException(
-                                                "Only system administrators can manage system-global entities (resources, menus, APIs)")));
+        return Objects.equals(AuthConstant.SYSTEM_TENANT_ID, tenantId)
+                ? Mono.empty()
+                : Mono.error(new ServiceException(
+                        "Only system administrators can manage system-global entities (resources, menus, APIs)"));
     }
 }

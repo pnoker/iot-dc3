@@ -40,7 +40,7 @@ CREATE TABLE dc3_session
     conversation_id  TEXT         DEFAULT ''::TEXT NOT NULL,                    -- Conversation ID
     title            TEXT         DEFAULT ''::TEXT NOT NULL,                    -- Session title
     session_ext      JSONB        DEFAULT '{}'::JSONB NOT NULL,                 -- Session extension metadata and chat preferences
-    tenant_id        BIGINT       DEFAULT 0 NOT NULL,                           -- Tenant ID
+    tenant_id        BIGINT       NOT NULL CHECK (tenant_id > 0),               -- Tenant ID
     user_id          BIGINT       DEFAULT 0 NOT NULL,                           -- User ID
     remark           TEXT         DEFAULT ''::TEXT NOT NULL,                    -- Description
     creator_id       BIGINT       DEFAULT 0 NOT NULL,                           -- Creator ID
@@ -90,7 +90,7 @@ CREATE TABLE dc3_message
     model            TEXT         DEFAULT ''::TEXT NOT NULL,                    -- Model identifier used for this message
     message_index    BIGINT       DEFAULT 0 NOT NULL,                           -- Monotonic message order inside one conversation
     status           SMALLINT     DEFAULT 0 NOT NULL,                           -- Message status flag
-    tenant_id        BIGINT       DEFAULT 0 NOT NULL,                           -- Tenant ID
+    tenant_id        BIGINT       NOT NULL CHECK (tenant_id > 0),               -- Tenant ID
     user_id          BIGINT       DEFAULT 0 NOT NULL,                           -- User ID
     remark           TEXT         DEFAULT ''::TEXT NOT NULL,                    -- Description
     creator_id       BIGINT       DEFAULT 0 NOT NULL,                           -- Creator ID
@@ -148,7 +148,7 @@ CREATE TABLE dc3_attachment
     content_type     TEXT         DEFAULT ''::TEXT NOT NULL,          -- MIME content type
     size             BIGINT       DEFAULT 0 NOT NULL,                 -- File size in bytes
     file_path        TEXT         DEFAULT ''::TEXT NOT NULL,          -- Stored file path
-    tenant_id        BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id        BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     user_id          BIGINT       DEFAULT 0 NOT NULL,                 -- User ID
     remark           TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id       BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
@@ -205,7 +205,7 @@ CREATE TABLE dc3_action
     payload          JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Action payload, free-form structured data
     status           SMALLINT     DEFAULT 0 NOT NULL,                 -- Action status flag
     expire_time      TIMESTAMPTZ,                                     -- Optional expiration deadline
-    tenant_id        BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id        BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     user_id          BIGINT       DEFAULT 0 NOT NULL,                 -- User ID
     remark           TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id       BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
@@ -264,7 +264,7 @@ CREATE TABLE dc3_model_provider
     api_key        TEXT         DEFAULT ''::TEXT NOT NULL,          -- API key
     default_flag   SMALLINT     DEFAULT 0 NOT NULL,                 -- Default flag, 1: default, 0: not default
     enable_flag    SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id      BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id      BIGINT       NOT NULL CHECK (tenant_id >= 0),    -- Tenant ID; 0 is the explicit system-shared provider
     remark         TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id     BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name   TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -352,7 +352,7 @@ CREATE TABLE dc3_model_config
     max_tokens     INTEGER           DEFAULT 2048 NOT NULL,              -- Default maximum tokens
     default_flag   SMALLINT          DEFAULT 0 NOT NULL,                 -- Default flag, 1: default, 0: not default
     enable_flag    SMALLINT          DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id      BIGINT            DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id      BIGINT            NOT NULL CHECK (tenant_id >= 0), -- Tenant ID; 0 is the explicit system-shared model
     remark         TEXT              DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id     BIGINT            DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name   TEXT              DEFAULT ''::TEXT NOT NULL,          -- Creator name

@@ -89,6 +89,18 @@ class MetadataReceiverTest {
     }
 
     @Test
+    void rejectsMissingTenantBeforeMutatingCaches() {
+        MetadataEventDTO event = event(MetadataTypeEnum.DEVICE, MetadataOperateTypeEnum.ADD, 10L);
+        event.setTenantId(null);
+
+        StepVerifier.create(receiver.metadataReceive(received(event), ack)).verifyComplete();
+
+        verify(ack).reject(false);
+        verify(deviceMetadata, never()).refreshCache(anyLong());
+        verifyNoInteractions(metadataEventPublisher);
+    }
+
+    @Test
     void deviceRefreshCompletesBeforePublishingLocalEvent() {
         MetadataEventDTO event = event(MetadataTypeEnum.DEVICE, MetadataOperateTypeEnum.ADD, 10L);
 
@@ -194,6 +206,7 @@ class MetadataReceiverTest {
 
     private MetadataEventDTO event(MetadataTypeEnum type, MetadataOperateTypeEnum operation, Long id) {
         MetadataEventDTO event = new MetadataEventDTO();
+        event.setTenantId(1L);
         event.setMetadataType(type);
         event.setOperateType(operation);
         event.setId(id);

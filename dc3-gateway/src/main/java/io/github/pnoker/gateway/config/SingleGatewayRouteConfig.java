@@ -20,7 +20,6 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.cloud.gateway.config.GatewayProperties;
 import org.springframework.cloud.gateway.filter.FilterDefinition;
@@ -57,11 +56,10 @@ public class SingleGatewayRouteConfig {
 
     private static final String[] OAUTH_METADATA_PATHS = {
         "/.well-known/oauth-authorization-server", "/oauth2/jwks",
-        "/oauth2/token", "/oauth2/revoke", "/oauth2/register"
+        "/oauth2/token", "/oauth2/revoke"
     };
     private static final String[] TOKEN_PATHS = {
-        "/api/v3/auth/token/salt", "/api/v3/auth/token/generate",
-        "/api/v3/auth/token/change_password"
+        "/api/v3/auth/token/salt", "/api/v3/auth/token/generate", "/api/v3/auth/token/change_password"
     };
 
     @Bean
@@ -83,7 +81,7 @@ public class SingleGatewayRouteConfig {
         String host = env.getOrDefault("CENTER_SINGLE_HOST", "dc3-center-single");
         String port = env.getOrDefault("DC3_SINGLE_PORT", "8100");
         URI uri = URI.create("http://" + host + ":" + port);
-        List<RouteDefinition> routes = new ArrayList<>(7);
+        List<RouteDefinition> routes = new ArrayList<>(8);
 
         // OAuth discovery and public token endpoints for MCP clients
         RouteDefinition oauthMetadata = new RouteDefinition();
@@ -92,6 +90,15 @@ public class SingleGatewayRouteConfig {
         oauthMetadata.getPredicates().add(predicate("Path", OAUTH_METADATA_PATHS));
         oauthMetadata.getFilters().add(filter("PrefixPath", "/single"));
         routes.add(oauthMetadata);
+
+        // Dynamic client registration mutates tenant-owned OAuth clients.
+        RouteDefinition oauthRegistration = new RouteDefinition();
+        oauthRegistration.setId("oauth_registration_route");
+        oauthRegistration.setUri(uri);
+        oauthRegistration.getPredicates().add(predicate("Path", "/oauth2/register"));
+        oauthRegistration.getFilters().add(filter("PrefixPath", "/single"));
+        oauthRegistration.getFilters().add(filter("Authentic"));
+        routes.add(oauthRegistration);
 
         // OAuth authorization endpoint requires an existing DC3 login context
         RouteDefinition oauthAuthorize = new RouteDefinition();

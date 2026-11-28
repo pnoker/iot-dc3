@@ -31,6 +31,12 @@ public class AuthConstant {
      */
     public static final String SERVICE_NAME = "dc3-center-auth";
 
+    /** Immutable identifier of the seeded system tenant. */
+    public static final Long SYSTEM_TENANT_ID = 1L;
+
+    /** Reserved login code of the seeded system tenant. */
+    public static final String SYSTEM_TENANT_CODE = "default";
+
     /**
      * URL prefix for the user controller.
      */

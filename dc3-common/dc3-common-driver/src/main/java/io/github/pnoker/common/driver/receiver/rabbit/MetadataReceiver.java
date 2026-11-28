@@ -74,6 +74,8 @@ public class MetadataReceiver {
         return Mono.defer(() -> {
                     if (Objects.isNull(entityDTO)
                             || Objects.isNull(entityDTO.getId())
+                            || Objects.isNull(entityDTO.getTenantId())
+                            || entityDTO.getTenantId() <= 0
                             || Objects.isNull(entityDTO.getMetadataType())
                             || Objects.isNull(entityDTO.getOperateType())) {
                         log.error(

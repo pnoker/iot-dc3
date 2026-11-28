@@ -47,7 +47,7 @@ CREATE TABLE dc3_point_value
     num_value       DOUBLE PRECISION,                                     -- Best-effort numeric projection of cal_value (NULL for non-numeric payloads)
     quality         INTEGER           DEFAULT 0 NOT NULL,                 -- OPC-UA style quality code, 0 = GOOD (S17)
     driver_id       BIGINT            DEFAULT 0 NOT NULL,                 -- Driver ID
-    tenant_id       BIGINT            DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id       BIGINT            NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     create_time     TIMESTAMPTZ       DEFAULT CURRENT_TIMESTAMP NOT NULL, -- Creation time
     operate_time    TIMESTAMPTZ       DEFAULT CURRENT_TIMESTAMP NOT NULL  -- Operation time
 );
@@ -112,7 +112,7 @@ SELECT public.add_retention_policy('dc3_point_value', INTERVAL '30 days');
 -- one transaction, and older/out-of-order readings cannot overwrite newer values.
 CREATE TABLE dc3_point_latest
 (
-    tenant_id       BIGINT            NOT NULL,                  -- Tenant ID
+    tenant_id       BIGINT            NOT NULL CHECK (tenant_id > 0), -- Tenant ID
     device_id       BIGINT            NOT NULL,                  -- Device ID
     point_id        BIGINT            NOT NULL,                  -- Point ID
     message_id      TEXT              NOT NULL,                  -- Immutable event identity

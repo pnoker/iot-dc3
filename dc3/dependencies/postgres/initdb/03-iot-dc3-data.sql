@@ -43,7 +43,7 @@ CREATE TABLE dc3_notify
     notify_interval    BIGINT       DEFAULT 0 NOT NULL,                 -- Notification interval, milliseconds
     notify_ext         JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Notification configuration
     enable_flag        SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id          BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id          BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark             TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name       TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -95,7 +95,7 @@ CREATE TABLE dc3_notify_channel
     credential_ref     TEXT         DEFAULT ''::TEXT NOT NULL,          -- Credential reference
     channel_ext        JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Notification channel configuration
     enable_flag        SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id          BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id          BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark             TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name       TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -145,7 +145,7 @@ CREATE TABLE dc3_notify_channel_bind
     channel_id     BIGINT       DEFAULT 0 NOT NULL,                 -- Notification channel ID
     bind_ext       JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Notification channel binding configuration
     enable_flag    SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id      BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id      BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark         TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id     BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name   TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -195,7 +195,7 @@ CREATE TABLE dc3_message
     message_level  SMALLINT     DEFAULT 2 NOT NULL,                 -- Message level
     message_ext    JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Message configuration
     enable_flag    SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id      BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id      BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark         TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id     BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name   TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -248,7 +248,7 @@ CREATE TABLE dc3_rule
     message_id              BIGINT       DEFAULT 0 NOT NULL,                 -- Message ID
     rule_ext                JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Rule configuration
     enable_flag             SMALLINT     DEFAULT 0 NOT NULL,                 -- Enable flag, 0: enabled, 1: disabled
-    tenant_id               BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id               BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark                  TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id              BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -313,7 +313,7 @@ CREATE TABLE dc3_rule_state
     trigger_count           BIGINT       DEFAULT 0 NOT NULL,                 -- Trigger count
     alarm_id                BIGINT       DEFAULT 0 NOT NULL,                 -- Latest alarm ID (dc3_entity_alarm.id)
     entity_state_ext        JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Rule state extension
-    tenant_id               BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id               BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark                  TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id              BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name            TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -377,7 +377,7 @@ CREATE TABLE dc3_notify_history
     response_ext       JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- Notification response
     error_message      TEXT         DEFAULT ''::TEXT NOT NULL,          -- Error message
     retry_count        INTEGER      DEFAULT 0 NOT NULL,                 -- Retry count
-    tenant_id          BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id          BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     remark             TEXT         DEFAULT ''::TEXT NOT NULL,          -- Description
     creator_id         BIGINT       DEFAULT 0 NOT NULL,                 -- Creator ID
     creator_name       TEXT         DEFAULT ''::TEXT NOT NULL,          -- Creator name
@@ -447,7 +447,7 @@ CREATE TABLE dc3_entity_alarm
     alarm_ext               JSONB         DEFAULT '{}'::JSONB NOT NULL,       -- Alarm extension information
     expired_time            BIGINT        DEFAULT 0 NOT NULL,                 -- Expiration duration, seconds
     confirm_flag            SMALLINT      DEFAULT 0 NOT NULL,                 -- Confirmation flag, 0: unconfirmed, 1: confirmed
-    tenant_id               BIGINT        DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id               BIGINT        NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     create_time             TIMESTAMPTZ   DEFAULT CURRENT_TIMESTAMP NOT NULL, -- Creation time
     operate_time            TIMESTAMPTZ   DEFAULT CURRENT_TIMESTAMP NOT NULL, -- Operation time
     CONSTRAINT chk_entity_alarm_alarm_target_type_flag CHECK (alarm_target_type_flag BETWEEN 0 AND 3),
@@ -511,7 +511,7 @@ CREATE TABLE dc3_entity_state
     last_alarm_id        BIGINT       DEFAULT 0 NOT NULL,                 -- Latest related alarm ID
     timeout_source_flag  SMALLINT     DEFAULT 0 NOT NULL,                 -- Timeout source flag, 0: system, 1: driver, 2: device, 3: profile
     entity_state_ext     JSONB        DEFAULT '{}'::JSONB NOT NULL,       -- State extension information
-    tenant_id            BIGINT       DEFAULT 0 NOT NULL,                 -- Tenant ID
+    tenant_id            BIGINT       NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     create_time          TIMESTAMPTZ  DEFAULT CURRENT_TIMESTAMP NOT NULL, -- Creation time
     operate_time         TIMESTAMPTZ  DEFAULT CURRENT_TIMESTAMP NOT NULL, -- Operation time
     CONSTRAINT chk_entity_state_entity_type_flag CHECK (entity_type_flag BETWEEN 0 AND 8),
@@ -560,7 +560,7 @@ CREATE TABLE dc3_point_command_history
 (
     id              BIGINT         PRIMARY KEY NOT NULL,               -- Primary key ID
     command_id      CHAR(36)       NOT NULL,                           -- Command UUID
-    tenant_id       BIGINT         NOT NULL,                           -- Tenant ID
+    tenant_id       BIGINT         NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     type            SMALLINT       NOT NULL,                           -- Command type flag, 0: read, 1: read-batch, 2: write, 3: write-batch, 4: config
     device_id       BIGINT         NOT NULL,                           -- Device ID
     point_id        BIGINT         NOT NULL,                           -- Point ID
@@ -632,7 +632,7 @@ CREATE TABLE dc3_command_history
 (
     id               BIGINT         PRIMARY KEY NOT NULL,               -- Primary key ID
     record_id        CHAR(36)       NOT NULL,                           -- Record UUID
-    tenant_id        BIGINT         NOT NULL,                           -- Tenant ID
+    tenant_id        BIGINT         NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     device_id        BIGINT         NOT NULL,                           -- Device ID
     command_id       BIGINT         NOT NULL,                           -- Command ID
     command_code     VARCHAR(128)   NOT NULL,                           -- Command code
@@ -705,7 +705,7 @@ CREATE TABLE dc3_event_history
 (
     id                   BIGINT         PRIMARY KEY NOT NULL,               -- Primary key ID
     record_id            CHAR(36)       NOT NULL,                           -- Record UUID
-    tenant_id            BIGINT         NOT NULL,                           -- Tenant ID
+    tenant_id            BIGINT         NOT NULL CHECK (tenant_id > 0),     -- Tenant ID
     device_id            BIGINT         NOT NULL,                           -- Device ID
     event_id             BIGINT         NOT NULL,                           -- Event ID
     event_code           VARCHAR(128)   NOT NULL,                           -- Event code
