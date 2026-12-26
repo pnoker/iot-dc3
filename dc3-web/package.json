@@ -64,7 +64,7 @@
     "@antv/g2": "^5.4.8",
     "@antv/g6": "^5.1.1",
     "@element-plus/icons-vue": "^2.3.2",
-    "axios": "^1.21.0",
+    "axios": "^1.22.0",
     "dayjs": "^1.11.23",
     "dompurify": "^3.4.17",
     "element-plus": "^2.14.8",
